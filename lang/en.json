@@ -23,6 +23,10 @@
         "Name": "Pause Tracks",
         "Hint": "When the music switches, a single track is paused and later continues where it left off. Whole playlists are always stopped."
       },
+      "shufflePlaylists": {
+        "Name": "Shuffle Combat Playlists",
+        "Hint": "Whole playlists start on a random track and stay in random order during the fight. Afterwards they return to their own playback mode. Soundboard and simultaneous playlists aren't affected."
+      },
       "enableInspector": {
         "Name": "Enable Combat Music Inspector",
         "Hint": "Adds an entry to the Combat Tracker's menu that shows which music is competing and why one of them won."

@@ -23,6 +23,10 @@
         "Name": "Titel pausieren",
         "Hint": "Beim Musikwechsel wird ein einzelner Titel pausiert und läuft später an derselben Stelle weiter. Ganze Playlists werden immer gestoppt."
       },
+      "shufflePlaylists": {
+        "Name": "Kampf-Playlists zufällig abspielen",
+        "Hint": "Ganze Playlists starten mit einem zufälligen Titel und laufen während des Kampfs in zufälliger Reihenfolge. Danach kehren sie zu ihrem eigenen Wiedergabemodus zurück. Soundboard- und gleichzeitige Playlists sind nicht betroffen."
+      },
       "enableInspector": {
         "Name": "Kampfmusik-Inspektor aktivieren",
         "Hint": "Fügt dem Menü der Kampfübersicht einen Eintrag hinzu, der zeigt, welche Musik antritt und warum eine davon gewonnen hat."

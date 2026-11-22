@@ -176,13 +176,57 @@ function pauseSound(sound) {
   return sound.update({playing: false, pausedTime: sound.sound?.currentTime ?? null});
 }
 
+/** Give a playlist its own mode back after it was shuffled for a fight. */
+async function restorePlaylistMode(playlist) {
+  const original = playlist.getFlag(MODULE_ID, "originalMode");
+  if ( !Number.isInteger(original) ) return;
+  const update = {flags: {[MODULE_ID]: {originalMode: null}}};
+
+  // If someone picked another mode during the fight, that choice stays.
+  if ( playlist.mode === CONST.PLAYLIST_MODES.SHUFFLE ) update.mode = original;
+  await playlist.update(update);
+}
+
+/**
+ * Start a whole playlist. With the shuffle setting, a sequential playlist runs in Shuffle mode until the music moves
+ * on, because Foundry picks each following track from the playlist's mode.
+ */
+async function startPlaylist(playlist) {
+  const {SEQUENTIAL, SHUFFLE} = CONST.PLAYLIST_MODES;
+  if ( !getSetting("shufflePlaylists") || ![SEQUENTIAL, SHUFFLE].includes(playlist.mode) || !playlist.sounds.size ) {
+    return playlist.playAll();
+  }
+
+  // Ambience that was paused for this fight continues. Anything else starts on a random track.
+  const ambience = new Set(getSetting("pausedAmbienceSounds"));
+  const isAmbience = sound => ambience.has(stringifyMusic(sound));
+  const resumed = playlist.sounds.find(s => s.pausedTime && isAmbience(s));
+  const next = resumed ?? pick(playlist.sounds.contents);
+  const update = {
+    playing: true,
+    mode: SHUFFLE,
+    sounds: playlist.sounds.map(s => ({
+      _id: s.id,
+      playing: s === next,
+      pausedTime: isAmbience(s) ? s.pausedTime : null
+    }))
+  };
+  if ( playlist.mode === SEQUENTIAL ) update.flags = {[MODULE_ID]: {originalMode: SEQUENTIAL}};
+  return playlist.update(update);
+}
+
+async function stopPlaylist(playlist) {
+  await playlist.stopAll();
+  await restorePlaylistMode(playlist);
+}
+
 async function stopMusic({playlist, track}) {
   if ( track && getSetting("pauseTrack") ) return pauseSound(track);
-  return track ? playlist.stopSound(track) : playlist.stopAll();
+  return track ? playlist.stopSound(track) : stopPlaylist(playlist);
 }
 
 async function startMusic({playlist, track}) {
-  if ( !track ) return playlist.playAll();
+  if ( !track ) return startPlaylist(playlist);
   if ( getSetting("pauseTrack") && Number.isFinite(track.pausedTime) ) return track.update({playing: true});
   return playlist.playSound(track);
 }
@@ -228,7 +272,7 @@ async function finishNow(combat, {clearFlags = true} = {}) {
 
   if ( current && !(current.track && ambience.includes(current.track)) ) {
     if ( current.track ) await current.playlist.stopSound(current.track);
-    else await current.playlist.stopAll();
+    else await stopPlaylist(current.playlist);
   }
 
   // Forget where this fight's paused tracks stopped, so the next fight starts them from the top.
@@ -297,7 +341,17 @@ async function onEnabledChanged(enabled) {
   else await finishCombatMusic(game.combat);
 }
 
+/** Restore playlists left shuffled when a session ended mid-fight, unless a running combat still uses them. */
+async function restoreLeftoverModes() {
+  if ( !game.user.isActiveGM ) return;
+  const inUse = new Set(game.combats.filter(c => c.started).map(getCombatMusic));
+  for ( const playlist of game.playlists ) {
+    if ( !inUse.has(playlist.id) ) await restorePlaylistMode(playlist);
+  }
+}
+
 export function registerMusicHooks() {
+  Hooks.once("ready", () => enqueue(restoreLeftoverModes));
   Hooks.on("updateCombat", onUpdateCombat);
   Hooks.on("deleteCombat", combat => finishCombatMusic(combat, {clearFlags: false}));
   Hooks.on("combatTurnChange", combat => {

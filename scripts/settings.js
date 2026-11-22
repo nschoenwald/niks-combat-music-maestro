@@ -37,6 +37,7 @@ export function registerSettings() {
   visible("allowAllPlaylists", Boolean, false);
   visible("pauseAmbience", Boolean, true);
   visible("pauseTrack", Boolean, true);
+  visible("shufflePlaylists", Boolean, true);
   visible("enableInspector", Boolean, false);
   visible("debugLogging", Boolean, false);
   hidden("defaultPlaylist", String, "");

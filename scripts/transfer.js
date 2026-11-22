@@ -17,7 +17,7 @@ export function exportMusicConfig() {
     playlists: getCombatMusicList().map(playlist => ({
       name: playlist.name,
       default: playlist.id === defaultPlaylist,
-      mode: playlist.mode,
+      mode: playlist.getFlag(MODULE_ID, "originalMode") ?? playlist.mode,
       sounds: playlist.sounds.contents.map(sound => ({
         name: sound.name,
         path: sound.path,

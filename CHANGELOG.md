@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.1.0] - 2026-11-22
+
+### Added
+- **Shuffle Combat Playlists**: A new setting makes whole playlists start on a random track and play in random order during the fight. Afterwards, each playlist goes back to its own playback mode. It's on by default, and you can turn it off in the module settings.
+
 ## [14.0.0] - 2026-11-22
 
 First release of Nik's Combat Music Maestro, a fork of Combat Music Master 2.3.4 by Mad Wizard. It has its own module ID. Export your setup in the old module and import it here to bring over combat playlists, the default playlist and PF2e trait rules. Encounter and token music have to be set again.

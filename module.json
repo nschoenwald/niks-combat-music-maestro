@@ -2,7 +2,7 @@
   "id": "niks-combat-music-maestro",
   "title": "Nik's Combat Music Maestro",
   "description": "<p>Plays the right music in combat. Choose combat playlists, give encounters and tokens their own tracks with priorities, change the music when a token's HP drops, and pause the ambience until the fight is over. Based on Combat Music Master by Mad Wizard.</p>",
-  "version": "14.0.0",
+  "version": "14.1.0",
   "url": "https://github.com/nschoenwald/niks-combat-music-maestro",
   "manifest": "https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest/download/module.json",
   "download": "https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest/download/module.zip",

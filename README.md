@@ -47,6 +47,8 @@ Ties are drawn at random. Music that is already playing stays when it's tied for
 
 When the combat ends, the combat music stops and the paused ambience continues.
 
+With **Shuffle Combat Playlists** on (the default), whole playlists start on a random track and keep a random order during the fight. They return to their own mode afterwards. A single track chosen for a token or encounter is unaffected, and so are soundboard and simultaneous playlists. Turn the setting off to have each playlist follow its own playback mode, so a sequential playlist starts on its first track.
+
 ## 🎵 Combat Playlists
 
 Open **Game Settings > Configure Settings > Nik's Combat Music Maestro > Combat Playlists**. Tick the playlists that can play in combat, and click a star to make one the default. **Export** and **Import** move this setup between worlds as a JSON file.
@@ -82,6 +84,7 @@ Turn on **Enable Combat Music Inspector** to get **Inspect Combat Music** in the
 | **Allow All Playlists** | Token, encounter and trait music can use every playlist. |
 | **Pause Ambience** | Pauses what's playing when the combat music starts and resumes it afterwards. |
 | **Pause Tracks** | A single track that gets replaced continues where it left off when it comes back. |
+| **Shuffle Combat Playlists** | Whole playlists start on a random track and stay in random order during the fight. On by default. |
 | **Enable Combat Music Inspector** | Adds the inspector to the Combat Tracker's menu. |
 | **Debug Logging** | Writes details to the browser console. |
 
