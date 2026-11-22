@@ -19,6 +19,7 @@ Plays the right music in combat, for **Foundry VTT (v14)** and any game system. 
 
 - [🎼 How the Music Is Chosen](#-how-the-music-is-chosen)
 - [🎵 Combat Playlists](#-combat-playlists)
+- [🎚️ Combining Playlists](#️-combining-playlists)
 - [⚔️ Encounter Music](#️-encounter-music)
 - [🧙 Token Music](#-token-music)
 - [🐉 Pathfinder 2e Trait Rules](#-pathfinder-2e-trait-rules)
@@ -47,15 +48,33 @@ Ties are drawn at random. Music that is already playing stays when it's tied for
 
 When the combat ends, the combat music stops and the paused ambience continues.
 
-With **Shuffle Combat Playlists** on (the default), whole playlists start on a random track and keep a random order during the fight. They return to their own mode afterwards. A single track chosen for a token or encounter is unaffected, and so are soundboard and simultaneous playlists. Turn the setting off to have each playlist follow its own playback mode, so a sequential playlist starts on its first track.
+With **Shuffle Combat Playlists** on (the default), whole playlists start on a random track and keep a random order during the fight. Their playback mode doesn't change. A single track chosen for a token or encounter is unaffected, and so are soundboard and simultaneous playlists. Turn the setting off to have each playlist follow its own playback mode, so a sequential playlist starts on its first track.
 
 ## 🎵 Combat Playlists
 
 Open **Game Settings > Configure Settings > Nik's Combat Music Maestro > Combat Playlists**. Tick the playlists that can play in combat, and click a star to make one the default. **Export** and **Import** move this setup between worlds as a JSON file.
 
+## 🎚️ Combining Playlists
+
+A mix plays the tracks of several playlists as one pool. There are two ways to use one:
+
+- **All combat playlists:** in the **Combat Playlists** window, set **When Several Playlists Apply** to **Combine them**. All ticked playlists then play together, and the default star doesn't apply.
+- **Encounter, token and trait music:** select several playlists in the playlist field. A single track can only be chosen when exactly one playlist is selected.
+
+How a mix plays:
+
+- A mix competes as one piece of music, with one priority.
+- With **Shuffle Combat Playlists** on, every track plays once before the order is reshuffled, and no track plays twice in a row. Every track has the same chance, so a larger playlist plays more often. With shuffle off, the playlists play one after another.
+- Each track keeps the volume, fade and audio channel of its own playlist. Nothing is copied, and your playlists keep their playback mode.
+- The sidebar's skip buttons follow the mix.
+- If the music switches away and back, the mix continues at the same track. With **Pause Tracks** on, it also continues at the same position.
+- Deleted tracks are skipped, and new ones join at the next pass.
+
+Tracks set to **Repeat** loop forever and never hand over to the next track. The window warns you about them and offers a **Turn Off Repeat** button.
+
 ## ⚔️ Encounter Music
 
-Open the menu in the Combat Tracker's header and choose **Set Encounter Music**. Pick a playlist, optionally a single track, and a priority.
+Open the menu in the Combat Tracker's header and choose **Set Encounter Music**. Pick one or more playlists, optionally a single track, and a priority.
 
 ## 🧙 Token Music
 
@@ -92,7 +111,7 @@ The music is controlled by the active GM's client. Players only hear it.
 
 ## 🧩 For Module Developers
 
-`game.modules.get("niks-combat-music-maestro").api` offers `isEnabled()`, `setEnabled(enabled)`, `toggleEnabled()`, `setCombatMusic(sound, combat, source)` and `setTokenConfig(token, resource, sounds, priority, turnOnly, active)`.
+`game.modules.get("niks-combat-music-maestro").api` offers `isEnabled()`, `setEnabled(enabled)`, `toggleEnabled()`, `combineMusic(playlists)`, `setCombatMusic(sound, combat, source)` and `setTokenConfig(token, resource, sounds, priority, turnOnly, active)`. `combineMusic` returns a mix reference that `setTokenConfig` accepts as music.
 
 Hooks: `niks-combat-music-maestro.priorityList` (`list`, `combat`) to add candidates to the `Map`, `niks-combat-music-maestro.musicChanged` (`music`, `source`, `combat`) and `niks-combat-music-maestro.enabledChanged` (`enabled`).
 

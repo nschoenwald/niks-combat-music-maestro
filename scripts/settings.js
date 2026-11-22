@@ -40,6 +40,13 @@ export function registerSettings() {
   visible("shufflePlaylists", Boolean, true);
   visible("enableInspector", Boolean, false);
   visible("debugLogging", Boolean, false);
+  game.settings.register(MODULE_ID, "combatPlaylistMode", {
+    scope: "world",
+    config: false,
+    type: String,
+    default: "pick",
+    onChange: () => Hooks.callAll(HOOKS.configChanged)
+  });
   hidden("defaultPlaylist", String, "");
   hidden("pausedAmbienceSounds", Array, []);
 

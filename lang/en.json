@@ -4,7 +4,8 @@
     "Common": {
       "Playlist": "Playlist",
       "Track": "Track",
-      "Priority": "Priority"
+      "Priority": "Priority",
+      "Playlists": "Playlists"
     },
     "Settings": {
       "enabled": {
@@ -47,7 +48,8 @@
     "Error": {
       "Invalid": "Combat Music: invalid music reference \"{reference}\".",
       "NoPlaylist": "Combat Music: playlist \"{id}\" not found.",
-      "NoTrack": "Combat Music: track \"{id}\" not found in playlist \"{playlist}\"."
+      "NoTrack": "Combat Music: track \"{id}\" not found in playlist \"{playlist}\".",
+      "EmptyMix": "Combat Music: the playlists {playlists} have no tracks."
     },
     "Playlists": {
       "Title": "Combat Playlists",
@@ -58,7 +60,11 @@
       "Filter": "Filter playlists",
       "Default": "Default playlist",
       "DefaultHint": "The default playlist has priority 1, all other combat playlists have priority 0.",
-      "None": "This world has no playlists yet."
+      "None": "This world has no playlists yet.",
+      "Mode": "When Several Playlists Apply",
+      "ModePick": "Pick one",
+      "ModeCombine": "Combine them",
+      "CombineHint": "All ticked playlists play as one pool of tracks. The default star doesn't apply."
     },
     "Transfer": {
       "Export": "Export",
@@ -73,7 +79,8 @@
     "Encounter": {
       "Title": "Encounter Music",
       "Menu": "Set Encounter Music",
-      "TrackHint": "Leave empty to play the whole playlist."
+      "TrackHint": "Leave empty to play the whole playlist. Only available with a single playlist.",
+      "PlaylistHint": "Select several playlists to play their tracks combined."
     },
     "Inspector": {
       "Title": "Combat Music Inspector",
@@ -124,6 +131,10 @@
       "Placeholder": "e.g. undead",
       "AddRule": "Add rule",
       "RemoveRule": "Remove rule"
+    },
+    "Repeat": {
+      "Warning": "{count} track(s) are set to Repeat and would loop forever instead of moving on.",
+      "TurnOff": "Turn Off Repeat"
     }
   }
 }

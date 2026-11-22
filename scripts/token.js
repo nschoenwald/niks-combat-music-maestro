@@ -3,8 +3,10 @@
  */
 
 import { DEFAULT_TOKEN_PRIORITY, MODULE_ID, TEMPLATE_PATH, t, tf } from "./constants.js";
-import { fillTrackSelect, playlistChoices, trackChoices } from "./form-helpers.js";
-import { getTrackedAttribute, musicLabel, parseMusic, resolveTokenMusic, stringifyMusic } from "./music.js";
+import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
+import {
+  getTrackedAttribute, musicLabel, parseMusic, previewMusic, resolveTokenMusic, stopPreview
+} from "./music.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -87,15 +89,15 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     context.priority = state.priority;
     context.rows = state.musicList.map(([music, threshold], index) => {
       const parsed = parseMusic(music);
-      const playlistId = parsed.data?.playlist.id ?? "";
+      const {playlistIds, trackId} = pickerState(music);
       return {
         index,
         threshold,
         isFirst: index === 0,
-        playlistId,
-        trackId: parsed.data?.track?.id ?? "",
-        playlists: playlistChoices(playlistId),
-        tracks: trackChoices(playlistId),
+        playlistIds,
+        trackId,
+        playlists: playlistChoices(playlistIds),
+        tracks: trackChoices(playlistIds),
         error: parsed.error ? parsed.message : ""
       };
     });
@@ -106,11 +108,7 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    for ( const select of this.element.querySelectorAll("select[data-field=playlist]") ) {
-      select.addEventListener("change", () => {
-        fillTrackSelect(select.closest(".ncmm-rule").querySelector("select[data-field=track]"), select.value);
-      });
-    }
+    bindPickers(this.element);
     this.element.querySelector("select[name=resource]")?.addEventListener("change", event => {
       const attribute = getTrackedAttribute(this.token, event.currentTarget.value);
       this.element.querySelector("[data-resource-value]").value = attribute?.value ?? "";
@@ -120,10 +118,8 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #readRows() {
     return [...this.element.querySelectorAll(".ncmm-rule[data-index]")].map(row => {
-      const playlist = game.playlists.get(row.querySelector("[data-field=playlist]").value);
-      const track = playlist?.sounds.get(row.querySelector("[data-field=track]").value);
       const threshold = Number.parseFloat(row.querySelector("[data-field=threshold]").value);
-      return [stringifyMusic(track ?? playlist), Number.isFinite(threshold) ? Math.clamp(threshold, 0, 100) : 0];
+      return [readPicker(row), Number.isFinite(threshold) ? Math.clamp(threshold, 0, 100) : 0];
     });
   }
 
@@ -172,16 +168,13 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     const {data} = this.#rowMusic(target);
     if ( !data ) return ui.notifications.warn("NCMM.Token.NoRowMusic", {localize: true});
     ui.notifications.info(tf("Token.Previewing", {music: musicLabel(data)}));
-    if ( data.track ) data.playlist.playSound(data.track);
-    else data.playlist.playAll();
+    previewMusic(data);
   }
 
   /** @this {TokenMusicConfig} */
   static #onStopRow(_event, target) {
     const {data} = this.#rowMusic(target);
-    if ( !data ) return;
-    if ( data.track ) data.playlist.stopSound(data.track);
-    else data.playlist.stopAll();
+    if ( data ) stopPreview(data);
   }
 
   /** @this {TokenMusicConfig} */

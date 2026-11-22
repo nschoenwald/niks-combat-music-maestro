@@ -12,8 +12,12 @@ export const DEFAULT_TRAIT_PRIORITY = 15;
 export const HOOKS = {
   enabledChanged: `${MODULE_ID}.enabledChanged`,
   priorityList: `${MODULE_ID}.priorityList`,
-  musicChanged: `${MODULE_ID}.musicChanged`
+  musicChanged: `${MODULE_ID}.musicChanged`,
+  configChanged: `${MODULE_ID}.configChanged`
 };
+
+/** User query: a client reports that the mix's current track ended, or asks to skip it. */
+export const QUERY_ADVANCE = `${MODULE_ID}.advance`;
 
 /** Localize a key below the module's root key. */
 export const t = key => game.i18n.localize(`NCMM.${key}`);

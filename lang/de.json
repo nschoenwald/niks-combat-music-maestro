@@ -4,7 +4,8 @@
     "Common": {
       "Playlist": "Playlist",
       "Track": "Titel",
-      "Priority": "Priorität"
+      "Priority": "Priorität",
+      "Playlists": "Playlists"
     },
     "Settings": {
       "enabled": {
@@ -47,7 +48,8 @@
     "Error": {
       "Invalid": "Kampfmusik: ungültiger Musikverweis „{reference}“.",
       "NoPlaylist": "Kampfmusik: Playlist „{id}“ nicht gefunden.",
-      "NoTrack": "Kampfmusik: Titel „{id}“ nicht in Playlist „{playlist}“ gefunden."
+      "NoTrack": "Kampfmusik: Titel „{id}“ nicht in Playlist „{playlist}“ gefunden.",
+      "EmptyMix": "Kampfmusik: Die Playlists {playlists} haben keine Titel."
     },
     "Playlists": {
       "Title": "Kampf-Playlists",
@@ -58,7 +60,11 @@
       "Filter": "Playlists filtern",
       "Default": "Standard-Playlist",
       "DefaultHint": "Die Standard-Playlist hat Priorität 1, alle anderen Kampf-Playlists haben Priorität 0.",
-      "None": "Diese Welt hat noch keine Playlists."
+      "None": "Diese Welt hat noch keine Playlists.",
+      "Mode": "Wenn mehrere Playlists infrage kommen",
+      "ModePick": "Eine auswählen",
+      "ModeCombine": "Kombinieren",
+      "CombineHint": "Alle angehakten Playlists laufen als ein gemeinsamer Titelpool. Der Standard-Stern gilt dann nicht."
     },
     "Transfer": {
       "Export": "Exportieren",
@@ -73,7 +79,8 @@
     "Encounter": {
       "Title": "Begegnungsmusik",
       "Menu": "Begegnungsmusik festlegen",
-      "TrackHint": "Leer lassen, um die ganze Playlist abzuspielen."
+      "TrackHint": "Leer lassen, um die ganze Playlist abzuspielen. Nur bei einer einzelnen Playlist verfügbar.",
+      "PlaylistHint": "Wähle mehrere Playlists aus, um ihre Titel kombiniert abzuspielen."
     },
     "Inspector": {
       "Title": "Kampfmusik-Inspektor",
@@ -124,6 +131,10 @@
       "Placeholder": "z. B. undead",
       "AddRule": "Regel hinzufügen",
       "RemoveRule": "Regel entfernen"
+    },
+    "Repeat": {
+      "Warning": "{count} Titel sind auf Wiederholen gestellt und würden endlos laufen, statt weiterzugehen.",
+      "TurnOff": "Wiederholen ausschalten"
     }
   }
 }

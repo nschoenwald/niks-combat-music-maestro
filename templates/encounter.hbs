@@ -1,20 +1,27 @@
 <div class="ncmm-body">
-  <div class="form-group">
-    <label for="{{rootId}}-playlist">{{localize "NCMM.Common.Playlist"}}</label>
-    <div class="form-fields">
-      <select id="{{rootId}}-playlist" name="playlist">
-        {{selectOptions playlists selected=selectedPlaylist blank=""}}
-      </select>
+  <div class="ncmm-picker">
+    <div class="form-group">
+      <label>{{localize "NCMM.Common.Playlists"}}</label>
+      <div class="form-fields">
+        <multi-select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlists'}}">
+          {{selectOptions playlists selected=selectedPlaylists}}
+        </multi-select>
+      </div>
+      <p class="hint">{{localize "NCMM.Encounter.PlaylistHint"}}</p>
+    </div>
+    <div class="form-group">
+      <label for="{{rootId}}-track">{{localize "NCMM.Common.Track"}}</label>
+      <div class="form-fields">
+        <select id="{{rootId}}-track" data-field="track">
+          {{selectOptions tracks selected=selectedTrack blank=""}}
+        </select>
+      </div>
+      <p class="hint">{{localize "NCMM.Encounter.TrackHint"}}</p>
     </div>
   </div>
-  <div class="form-group">
-    <label for="{{rootId}}-track">{{localize "NCMM.Common.Track"}}</label>
-    <div class="form-fields">
-      <select id="{{rootId}}-track" name="track">
-        {{selectOptions tracks selected=selectedTrack blank=""}}
-      </select>
-    </div>
-    <p class="hint">{{localize "NCMM.Encounter.TrackHint"}}</p>
+  <div class="ncmm-repeat-warning" hidden>
+    <span></span>
+    <button type="button"><i class="fa-solid fa-repeat" inert></i> {{localize "NCMM.Repeat.TurnOff"}}</button>
   </div>
   <div class="form-group">
     <label for="{{rootId}}-priority">{{localize "NCMM.Common.Priority"}}</label>

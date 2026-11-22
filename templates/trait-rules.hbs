@@ -3,7 +3,7 @@
   <div class="ncmm-rules ncmm-trait-rules">
     <div class="ncmm-rule ncmm-rule-header">
       <span>{{localize "NCMM.Traits.Trait"}}</span>
-      <span>{{localize "NCMM.Common.Playlist"}}</span>
+      <span>{{localize "NCMM.Common.Playlists"}}</span>
       <span>{{localize "NCMM.Common.Track"}}</span>
       <span>{{localize "NCMM.Common.Priority"}}</span>
       <span class="ncmm-rule-controls">
@@ -12,12 +12,12 @@
       </span>
     </div>
     {{#each rules}}
-    <div class="ncmm-rule" data-index="{{@index}}">
+    <div class="ncmm-rule ncmm-picker" data-index="{{@index}}">
       <input type="text" data-field="trait" value="{{trait}}" placeholder="{{localize 'NCMM.Traits.Placeholder'}}"
         aria-label="{{localize 'NCMM.Traits.Trait'}}">
-      <select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlist'}}">
-        {{selectOptions playlists selected=playlistId blank=""}}
-      </select>
+      <multi-select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlists'}}">
+        {{selectOptions playlists selected=playlistIds}}
+      </multi-select>
       <select data-field="track" aria-label="{{localize 'NCMM.Common.Track'}}">
         {{selectOptions tracks selected=trackId blank=""}}
       </select>
@@ -29,5 +29,9 @@
       </span>
     </div>
     {{/each}}
+  </div>
+  <div class="ncmm-repeat-warning" hidden>
+    <span></span>
+    <button type="button"><i class="fa-solid fa-repeat" inert></i> {{localize "NCMM.Repeat.TurnOff"}}</button>
   </div>
 </div>

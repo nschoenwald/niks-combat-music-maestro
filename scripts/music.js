@@ -2,10 +2,13 @@
  * Nik's Combat Music Maestro: choosing and playing the music.
  *
  * Everything that changes documents runs on the active GM's client only, one task at a time.
+ *
+ * A music reference is "playlistId", "playlistId.trackId", or a mix "idA+idB+idC". Mixes and shuffled playlists are
+ * played from a queue stored on the combat (flags `queues` and `queueTrack`). The tracks stay in their own playlists.
  */
 
 import {
-  DEFAULT_ENCOUNTER_PRIORITY, DEFAULT_TOKEN_PRIORITY, HOOKS, MODULE_ID, debugLog, tf
+  DEFAULT_ENCOUNTER_PRIORITY, DEFAULT_TOKEN_PRIORITY, HOOKS, MODULE_ID, QUERY_ADVANCE, debugLog, tf
 } from "./constants.js";
 import { getSetting, isModuleEnabled, setSetting } from "./settings.js";
 
@@ -13,34 +16,60 @@ import { getSetting, isModuleEnabled, setSetting } from "./settings.js";
 /*  Music references                            */
 /* -------------------------------------------- */
 
+function parseMix(reference) {
+  if ( !/^[A-Za-z0-9_-]+(?:\+[A-Za-z0-9_-]+)+$/.test(reference) ) {
+    return {data: null, error: "INVALID", message: tf("Error.Invalid", {reference})};
+  }
+  const ids = reference.split("+");
+  const playlists = ids.map(id => game.playlists.get(id)).filter(Boolean);
+  if ( !playlists.length ) {
+    return {data: null, error: "NOT_FOUND_PLAYLIST", message: tf("Error.NoPlaylist", {id: ids.join(", ")})};
+  }
+  if ( !playlists.some(p => p.sounds.size) ) {
+    return {data: null, error: "EMPTY_MIX", message: tf("Error.EmptyMix", {
+      playlists: playlists.map(p => p.name).join(", ")
+    })};
+  }
+  return {data: {mix: true, playlists}};
+}
+
 /**
- * Resolve a stored reference ("playlistId" or "playlistId.trackId").
+ * Resolve a stored reference. Playlists missing from a mix are skipped.
  * @param {string} [flag]
- * @returns {{data: {playlist: Playlist, track?: PlaylistSound, sound: Playlist|PlaylistSound}|null, error?: string,
- *   message?: string}}
+ * @returns {{data: {playlists: Playlist[], mix?: boolean, playlist?: Playlist, track?: PlaylistSound,
+ *   sound?: Playlist|PlaylistSound}|null, error?: string, message?: string}}
  */
 export function parseMusic(flag) {
   if ( !flag ) return {data: null};
-  const match = /^([A-Za-z0-9_-]+)(?:\.([A-Za-z0-9_-]+))?$/.exec(String(flag).trim());
+  const reference = String(flag).trim();
+  if ( reference.includes("+") ) return parseMix(reference);
+  const match = /^([A-Za-z0-9_-]+)(?:\.([A-Za-z0-9_-]+))?$/.exec(reference);
   if ( !match ) return {data: null, error: "INVALID", message: tf("Error.Invalid", {reference: flag})};
   const [, playlistId, trackId] = match;
   const playlist = game.playlists.get(playlistId);
   if ( !playlist ) return {data: null, error: "NOT_FOUND_PLAYLIST", message: tf("Error.NoPlaylist", {id: playlistId})};
-  if ( !trackId ) return {data: {playlist, sound: playlist}};
+  if ( !trackId ) return {data: {playlist, playlists: [playlist], sound: playlist}};
   const track = playlist.sounds.get(trackId);
   if ( !track ) {
     return {data: null, error: "NOT_FOUND_TRACK", message: tf("Error.NoTrack", {id: trackId, playlist: playlist.name})};
   }
-  return {data: {playlist, track, sound: track}};
+  return {data: {playlist, playlists: [playlist], track, sound: track}};
 }
 
 export function stringifyMusic(sound) {
   return (sound?.parent ? `${sound.parent.id}.${sound.id}` : sound?.id) ?? "";
 }
 
-/** A readable "Playlist / Track" name for resolved music. */
+/** The reference for several playlists. The order is fixed, so the same selection is always the same music. */
+export function combineMusic(playlists) {
+  const ids = [...new Set(playlists.map(p => p?.id ?? p).filter(Boolean))].sort();
+  return ids.join("+");
+}
+
+/** A readable name for resolved music. */
 export function musicLabel(data) {
   if ( !data ) return "";
+  if ( data.mix ) return data.playlists.map(p => p.name).join(" + ");
   return data.track ? `${data.playlist.name} / ${data.track.name}` : data.playlist.name;
 }
 
@@ -49,6 +78,7 @@ export const getCombatMusicList = () => game.playlists.contents.filter(p => p.ge
 export const getSelectablePlaylists = () => (
   getSetting("allowAllPlaylists") ? game.playlists.contents : getCombatMusicList()
 );
+const isCombining = () => getSetting("combatPlaylistMode") === "combine";
 
 export function setCombatMusic(sound, combat = game.combat, source = null) {
   return combat?.update({flags: {[MODULE_ID]: {currentMusic: stringifyMusic(sound), source}}});
@@ -58,12 +88,13 @@ export function setCombatMusic(sound, combat = game.combat, source = null) {
  * Store a token's music rules.
  * @param {TokenDocument} token
  * @param {string} resource                     Attribute path, e.g. "attributes.hp".
- * @param {Array<[Playlist|PlaylistSound, number]>} sounds  Music and the percentage it plays at or below.
+ * @param {Array<[Playlist|PlaylistSound|string, number]>} sounds  Music (a document or a reference, see
+ *                                              `combineMusic`) and the percentage it plays at or below.
  */
 export function setTokenConfig(token, resource, sounds, priority = DEFAULT_TOKEN_PRIORITY, turnOnly = false,
   active = false) {
   const musicList = [...(sounds ?? [])].sort((a, b) => b[1] - a[1])
-    .map(([sound, threshold]) => [stringifyMusic(sound), threshold]);
+    .map(([sound, threshold]) => [typeof sound === "string" ? sound : stringifyMusic(sound), threshold]);
   return token.update({flags: {[MODULE_ID]: {active, resource, priority, musicList, turnOnly}}});
 }
 
@@ -98,6 +129,7 @@ export function resolveTokenMusic(token, {active, resource, musicList}, preferre
   // An empty row stands for "any combat playlist".
   const pool = getCombatMusicList();
   if ( !pool.length ) return undefined;
+  if ( isCombining() && (pool.length > 1) ) return combineMusic(pool);
   const base = getSetting("defaultPlaylist");
   const chosen = pool.find(p => p.id === base) ?? pool.find(p => p.id === preferred) ?? pick(pool);
   return chosen.id;
@@ -121,7 +153,10 @@ export function getTokenMusic(token, preferred) {
 export function createPriorityList(tokenId, combat = game.combat) {
   const base = getSetting("defaultPlaylist");
   const current = getCombatMusic(combat);
-  const list = new Map(getCombatMusicList().map(p => [{source: "settings", music: p.id}, Number(p.id === base)]));
+  const pool = getCombatMusicList();
+  const list = new Map();
+  if ( isCombining() && (pool.length > 1) ) list.set({source: "settings", music: combineMusic(pool)}, 0);
+  else for ( const p of pool ) list.set({source: "settings", music: p.id}, Number(p.id === base));
 
   const combatMusic = combat.getFlag(MODULE_ID, "music");
   if ( combatMusic ) {
@@ -169,6 +204,170 @@ function chooseWinner(combat, tokenId) {
 }
 
 /* -------------------------------------------- */
+/*  Queue                                       */
+/* -------------------------------------------- */
+
+const isSequentialMode = playlist => [CONST.PLAYLIST_MODES.SEQUENTIAL, CONST.PLAYLIST_MODES.SHUFFLE]
+  .includes(playlist.mode);
+
+/** Mixes always play from a queue. A single playlist does when shuffling, unless it's soundboard or simultaneous. */
+function usesQueue(data) {
+  if ( data.mix ) return true;
+  return !data.track && getSetting("shufflePlaylists") && isSequentialMode(data.playlist)
+    && (data.playlist.sounds.size > 0);
+}
+
+function shuffled(array) {
+  const result = [...array];
+  for ( let i = result.length - 1; i > 0; i-- ) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+/** One full pass over the music's tracks. `avoid` won't come first, so no track plays twice in a row. */
+function buildOrder(data, avoid) {
+  if ( !getSetting("shufflePlaylists") ) {
+    const playlists = [...data.playlists].sort((a, b) => a.name.localeCompare(b.name));
+    return playlists.flatMap(p => p.playbackOrder.map(id => `${p.id}.${id}`));
+  }
+  const order = shuffled(data.playlists.flatMap(p => p.sounds.contents.map(stringifyMusic)));
+  if ( (order.length > 1) && (order[0] === avoid) ) [order[0], order[1]] = [order[1], order[0]];
+  return order;
+}
+
+/** Keep a following track in the queue, so every client can preload it. New tracks join here. */
+function extendQueue(data, state) {
+  if ( state.index < state.order.length - 1 ) return state;
+  const last = state.order[state.index];
+  return {order: [last, ...buildOrder(data, last)], index: 0};
+}
+
+/** The next playable track. Deleted tracks are skipped. */
+function nextInQueue(data, state, direction = 1) {
+  const extended = extendQueue(data, state);
+  const {order} = extended;
+  let {index} = extended;
+  for ( let n = 0; n < order.length; n++ ) {
+    index = (index + direction + order.length) % order.length;
+    const track = parseMusic(order[index]).data?.track;
+    if ( track ) return {track, state: extendQueue(data, {order, index})};
+  }
+  return null;
+}
+
+/** Find the combat whose queue is playing this track. */
+export function findQueueCombat(sound) {
+  const reference = stringifyMusic(sound);
+  return game.combats.find(c => c.started && (c.getFlag(MODULE_ID, "queueTrack") === reference)) ?? null;
+}
+
+/** Start a queue track without disturbing paused positions of other tracks in its playlist. */
+async function playTrack(track) {
+  const playlist = track.parent;
+  const sounds = [{_id: track.id, playing: true}];
+  if ( isSequentialMode(playlist) ) {
+    for ( const other of playlist.sounds ) {
+      if ( (other !== track) && other.playing ) sounds.push({_id: other.id, playing: false});
+    }
+  }
+  return playlist.update({playing: true, sounds});
+}
+
+async function playQueueTrack(combat, key, state, track, {resume = false} = {}) {
+  await combat.update({flags: {[MODULE_ID]: {
+    queueTrack: stringifyMusic(track),
+    queues: {[key]: state}
+  }}});
+  const keepPosition = resume && getSetting("pauseTrack");
+  const isAmbience = getSetting("pausedAmbienceSounds").includes(stringifyMusic(track));
+  if ( !keepPosition && !isAmbience && Number.isFinite(track.pausedTime) ) await track.update({pausedTime: null});
+  return playTrack(track);
+}
+
+async function startQueue(combat, key, data) {
+  const ambience = new Set(getSetting("pausedAmbienceSounds"));
+  const tracks = data.playlists.flatMap(p => p.sounds.contents);
+  const resumed = tracks.find(s => s.pausedTime && ambience.has(stringifyMusic(s)));
+  const saved = combat.getFlag(MODULE_ID, "queues")?.[key];
+  const savedTrack = saved ? parseMusic(saved.order[saved.index]).data?.track : null;
+
+  let state;
+  let track;
+  if ( resumed ) {
+    const reference = stringifyMusic(resumed);
+    state = {order: [reference, ...buildOrder(data, reference).filter(r => r !== reference)], index: 0};
+    track = resumed;
+  } else if ( savedTrack ) {
+    state = saved;
+    track = savedTrack;
+  } else {
+    const order = buildOrder(data);
+    if ( !order.length ) return;
+    state = {order, index: 0};
+    track = parseMusic(order[0]).data?.track;
+  }
+  if ( track ) await playQueueTrack(combat, key, extendQueue(data, state), track, {resume: true});
+}
+
+async function stopQueueTrack(combat) {
+  const track = parseMusic(combat.getFlag(MODULE_ID, "queueTrack")).data?.track;
+
+  // Clear the flag first, so that the stopping track no longer counts as the queue's current one.
+  await combat.update({flags: {[MODULE_ID]: {queueTrack: null}}});
+  if ( !track?.playing ) return;
+  if ( getSetting("pauseTrack") ) await pauseSound(track);
+  else await track.parent.stopSound(track);
+}
+
+/** Move a queue on. Reports can arrive from several clients, so only the track that's still current counts. */
+async function advanceNow(combatId, reference, direction) {
+  const combat = game.combats.get(combatId);
+  if ( !game.user.isActiveGM || !combat?.started ) return;
+  if ( combat.getFlag(MODULE_ID, "queueTrack") !== reference ) return;
+  const music = getCombatMusic(combat);
+  const data = parseMusic(music).data;
+  const state = combat.getFlag(MODULE_ID, "queues")?.[music];
+  if ( !data || !state ) return;
+  const next = nextInQueue(data, state, direction);
+  if ( !next ) return;
+  const previous = parseMusic(reference).data?.track;
+  if ( previous ) await previous.parent.stopSound(previous);
+  await playQueueTrack(combat, music, next.state, next.track);
+}
+
+/** A track of a queue ended, or someone pressed skip. */
+export function requestAdvance(combat, sound, direction = 1) {
+  const track = stringifyMusic(sound);
+  if ( game.user.isActiveGM ) return enqueue(() => advanceNow(combat.id, track, direction));
+  return game.users.activeGM?.query(QUERY_ADVANCE, {combatId: combat.id, track, direction});
+}
+
+/** Handle another client's report. Only users who own the playlist can move its queue. */
+export async function onAdvanceQuery({combatId, track, direction}, {user}) {
+  if ( !game.user.isActiveGM ) return false;
+  const sound = parseMusic(track).data?.track;
+  if ( !sound?.parent.testUserPermission(user, "OWNER") ) return false;
+  await enqueue(() => advanceNow(combatId, track, direction === -1 ? -1 : 1));
+  return true;
+}
+
+/** Schedule loading the queue's next track, in place of Foundry's next track of the same playlist. */
+export function preloadQueueNext(combat, sound) {
+  const seconds = CONFIG.Playlist.autoPreloadSeconds;
+  const duration = sound.sound?.duration;
+  if ( !Number.isNumeric(seconds) || !Number.isFinite(duration) ) return;
+  const state = combat.getFlag(MODULE_ID, "queues")?.[getCombatMusic(combat)];
+  const next = state ? parseMusic(state.order[state.index + 1]).data?.track : null;
+  if ( !next || (next === sound) ) return;
+  clearTimeout(sound._preloadTimer);
+  sound._preloadTimer = setTimeout(() => {
+    if ( sound.playing ) next.load();
+  }, Math.max(0, (duration - seconds) * 1000));
+}
+
+/* -------------------------------------------- */
 /*  Playback                                    */
 /* -------------------------------------------- */
 
@@ -176,7 +375,10 @@ function pauseSound(sound) {
   return sound.update({playing: false, pausedTime: sound.sound?.currentTime ?? null});
 }
 
-/** Give a playlist its own mode back after it was shuffled for a fight. */
+/**
+ * Give a playlist its own mode back. 14.1.0 switched playlists to Shuffle during a fight, so one can still be in that
+ * state after updating.
+ */
 async function restorePlaylistMode(playlist) {
   const original = playlist.getFlag(MODULE_ID, "originalMode");
   if ( !Number.isInteger(original) ) return;
@@ -187,48 +389,26 @@ async function restorePlaylistMode(playlist) {
   await playlist.update(update);
 }
 
-/**
- * Start a whole playlist. With the shuffle setting, a sequential playlist runs in Shuffle mode until the music moves
- * on, because Foundry picks each following track from the playlist's mode.
- */
-async function startPlaylist(playlist) {
-  const {SEQUENTIAL, SHUFFLE} = CONST.PLAYLIST_MODES;
-  if ( !getSetting("shufflePlaylists") || ![SEQUENTIAL, SHUFFLE].includes(playlist.mode) || !playlist.sounds.size ) {
-    return playlist.playAll();
-  }
-
-  // Ambience that was paused for this fight continues. Anything else starts on a random track.
-  const ambience = new Set(getSetting("pausedAmbienceSounds"));
-  const isAmbience = sound => ambience.has(stringifyMusic(sound));
-  const resumed = playlist.sounds.find(s => s.pausedTime && isAmbience(s));
-  const next = resumed ?? pick(playlist.sounds.contents);
-  const update = {
-    playing: true,
-    mode: SHUFFLE,
-    sounds: playlist.sounds.map(s => ({
-      _id: s.id,
-      playing: s === next,
-      pausedTime: isAmbience(s) ? s.pausedTime : null
-    }))
-  };
-  if ( playlist.mode === SEQUENTIAL ) update.flags = {[MODULE_ID]: {originalMode: SEQUENTIAL}};
-  return playlist.update(update);
+async function stopMusic(combat, data) {
+  if ( combat.getFlag(MODULE_ID, "queueTrack") ) await stopQueueTrack(combat);
+  else if ( data?.track && getSetting("pauseTrack") ) await pauseSound(data.track);
+  else if ( data?.track ) await data.playlist.stopSound(data.track);
+  else if ( data && !data.mix ) await data.playlist.stopAll();
+  for ( const playlist of data?.playlists ?? [] ) await restorePlaylistMode(playlist);
 }
 
-async function stopPlaylist(playlist) {
-  await playlist.stopAll();
-  await restorePlaylistMode(playlist);
-}
-
-async function stopMusic({playlist, track}) {
-  if ( track && getSetting("pauseTrack") ) return pauseSound(track);
-  return track ? playlist.stopSound(track) : stopPlaylist(playlist);
-}
-
-async function startMusic({playlist, track}) {
-  if ( !track ) return startPlaylist(playlist);
+async function startMusic(combat, music, data) {
+  if ( usesQueue(data) ) return startQueue(combat, music, data);
+  const {playlist, track} = data;
+  if ( !track ) return playlist.playAll();
   if ( getSetting("pauseTrack") && Number.isFinite(track.pausedTime) ) return track.update({playing: true});
   return playlist.playSound(track);
+}
+
+function isMusicPlaying(combat, data) {
+  const queued = parseMusic(combat.getFlag(MODULE_ID, "queueTrack")).data?.track;
+  if ( queued ) return queued.playing && data.playlists.includes(queued.parent);
+  return data.mix ? false : data.sound.playing;
 }
 
 async function pauseAmbience() {
@@ -244,13 +424,10 @@ async function applyMusic(combat, {music, source}) {
   const next = parseMusic(music).data;
   if ( !next ) return;
   const previous = getCombatMusic(combat);
-  if ( previous !== music ) {
-    const old = parseMusic(previous).data;
-    if ( old ) await stopMusic(old);
-  }
-  if ( !next.sound.playing ) await startMusic(next);
+  if ( previous !== music ) await stopMusic(combat, parseMusic(previous).data);
+  if ( !isMusicPlaying(combat, next) ) await startMusic(combat, music, next);
   if ( (previous !== music) || (combat.getFlag(MODULE_ID, "source") !== source) ) {
-    await setCombatMusic(next.sound, combat, source);
+    await combat.update({flags: {[MODULE_ID]: {currentMusic: music, source}}});
   }
   Hooks.callAll(HOOKS.musicChanged, music, source, combat);
 }
@@ -269,23 +446,30 @@ async function finishNow(combat, {clearFlags = true} = {}) {
   if ( !game.user.isActiveGM || !getCombatMusic(combat) ) return;
   const ambience = getSetting("pausedAmbienceSounds").map(s => parseMusic(s).data?.sound).filter(Boolean);
   const current = parseMusic(getCombatMusic(combat)).data;
+  const queued = parseMusic(combat.getFlag(MODULE_ID, "queueTrack")).data?.track;
 
-  if ( current && !(current.track && ambience.includes(current.track)) ) {
-    if ( current.track ) await current.playlist.stopSound(current.track);
-    else await stopPlaylist(current.playlist);
-  }
+  if ( queued ) {
+    if ( !ambience.includes(queued) ) await queued.parent.stopSound(queued);
+  } else if ( current?.track ) {
+    if ( !ambience.includes(current.track) ) await current.playlist.stopSound(current.track);
+  } else if ( current && !current.mix ) await current.playlist.stopAll();
+  for ( const playlist of current?.playlists ?? [] ) await restorePlaylistMode(playlist);
 
   // Forget where this fight's paused tracks stopped, so the next fight starts them from the top.
-  for ( const {music} of createPriorityList(null, combat).keys() ) {
-    const track = parseMusic(music).data?.track;
-    if ( track && !ambience.includes(track) && Number.isFinite(track.pausedTime) && !track.playing ) {
+  const references = [...createPriorityList(null, combat).keys()].map(c => c.music);
+  for ( const queue of Object.values(combat.getFlag(MODULE_ID, "queues") ?? {}) ) references.push(...queue.order);
+  const tracks = new Set(references.map(r => parseMusic(r).data?.track).filter(Boolean));
+  for ( const track of tracks ) {
+    if ( !ambience.includes(track) && Number.isFinite(track.pausedTime) && !track.playing ) {
       await track.update({pausedTime: null});
     }
   }
 
   for ( const sound of ambience ) await sound.update({playing: true});
   await setSetting("pausedAmbienceSounds", []);
-  if ( clearFlags ) await combat.update({flags: {[MODULE_ID]: {currentMusic: null, source: null}}});
+  if ( clearFlags ) {
+    await combat.update({flags: {[MODULE_ID]: {currentMusic: null, source: null, queueTrack: null, queues: null}}});
+  }
   Hooks.callAll(HOOKS.musicChanged, "", null, combat);
 }
 
@@ -293,18 +477,35 @@ async function finishNow(combat, {clearFlags = true} = {}) {
 /*  Task queue                                  */
 /* -------------------------------------------- */
 
-let queue = Promise.resolve();
+let tasks = Promise.resolve();
 
 /** Run playback changes one after the other, so that overlapping updates can't interleave. */
 function enqueue(task) {
-  const run = queue.then(task);
-  queue = run.catch(error => console.error(`${MODULE_ID} |`, error));
+  const run = tasks.then(task);
+  tasks = run.catch(error => console.error(`${MODULE_ID} |`, error));
   return run;
 }
 
 export const refreshTurnMusic = (combat = game.combat) => enqueue(() => refreshNow(combat));
 const finishCombatMusic = (combat, options) => enqueue(() => finishNow(combat, options));
 const debouncedRefresh = foundry.utils.debounce(combat => refreshTurnMusic(combat), 100);
+
+/* -------------------------------------------- */
+/*  Previews                                    */
+/* -------------------------------------------- */
+
+/** Play resolved music from a config window. A mix previews one random track. */
+export function previewMusic(data) {
+  if ( data.track ) return data.playlist.playSound(data.track);
+  if ( !data.mix ) return data.playlist.playAll();
+  const track = pick(data.playlists.flatMap(p => p.sounds.contents));
+  return track?.parent.playSound(track);
+}
+
+export async function stopPreview(data) {
+  if ( data.track ) return data.playlist.stopSound(data.track);
+  for ( const playlist of data.playlists ) await playlist.stopAll();
+}
 
 /* -------------------------------------------- */
 /*  Hooks                                       */
@@ -341,7 +542,7 @@ async function onEnabledChanged(enabled) {
   else await finishCombatMusic(game.combat);
 }
 
-/** Restore playlists left shuffled when a session ended mid-fight, unless a running combat still uses them. */
+/** Restore playlists left shuffled by 14.1.0, unless a running combat still uses them. */
 async function restoreLeftoverModes() {
   if ( !game.user.isActiveGM ) return;
   const inUse = new Set(game.combats.filter(c => c.started).map(getCombatMusic));
@@ -365,4 +566,7 @@ export function registerMusicHooks() {
   Hooks.on("updateToken", onUpdateToken);
   Hooks.on("updateActor", onUpdateActor);
   Hooks.on(HOOKS.enabledChanged, onEnabledChanged);
+  Hooks.on(HOOKS.configChanged, () => {
+    if ( game.user.isActiveGM && game.combat?.started ) debouncedRefresh(game.combat);
+  });
 }

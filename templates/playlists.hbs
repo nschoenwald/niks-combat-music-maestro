@@ -22,7 +22,18 @@
     <li class="hint">{{localize "NCMM.Playlists.None"}}</li>
     {{/each}}
   </ul>
-  <p class="hint"><i class="fa-solid fa-star ncmm-accent" inert></i> {{localize "NCMM.Playlists.DefaultHint"}}</p>
+  <p class="hint ncmm-pick-hint"><i class="fa-solid fa-star ncmm-accent" inert></i> {{localize "NCMM.Playlists.DefaultHint"}}</p>
+  <div class="form-group">
+    <label>{{localize "NCMM.Playlists.Mode"}}</label>
+    <div class="form-fields">
+      <select name="combatPlaylistMode">{{selectOptions modes selected=mode localize=true}}</select>
+    </div>
+    <p class="hint ncmm-combine-hint">{{localize "NCMM.Playlists.CombineHint"}}</p>
+  </div>
+  <div class="ncmm-repeat-warning" hidden>
+    <span></span>
+    <button type="button"><i class="fa-solid fa-repeat" inert></i> {{localize "NCMM.Repeat.TurnOff"}}</button>
+  </div>
   <div class="ncmm-actions">
     <button type="button" data-action="exportConfig"><i class="fa-solid fa-file-export" inert></i> {{localize "NCMM.Transfer.Export"}}</button>
     <button type="button" data-action="importConfig"><i class="fa-solid fa-file-import" inert></i> {{localize "NCMM.Transfer.Import"}}</button>

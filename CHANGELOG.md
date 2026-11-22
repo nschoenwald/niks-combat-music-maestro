@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.2.0] - 2026-11-22
+
+### Added
+- **Combine Playlists**: Play the tracks of several playlists as one pool. In the Combat Playlists window, choose to combine all ticked playlists, or select several playlists for an encounter, a token or a trait rule. Each track keeps its own volume and fade, and the sidebar's skip buttons follow the mix.
+- **Repeat Warning**: Tracks set to Repeat would never hand over to the next track in a mix. The window now warns about them and can turn Repeat off.
+
+### Changed
+- **Shuffle**: Every track now plays once before the order is reshuffled, and no track plays twice in a row. Playlists no longer switch to Shuffle mode in the sidebar during a fight.
+
 ## [14.1.0] - 2026-11-22
 
 ### Added

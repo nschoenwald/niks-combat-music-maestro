@@ -28,7 +28,7 @@
 
   <div class="ncmm-rules ncmm-token-rules">
     <div class="ncmm-rule ncmm-rule-header">
-      <span>{{localize "NCMM.Common.Playlist"}}</span>
+      <span>{{localize "NCMM.Common.Playlists"}}</span>
       <span>{{localize "NCMM.Common.Track"}}</span>
       <span>{{localize "NCMM.Token.Threshold"}}</span>
       <span class="ncmm-rule-controls">
@@ -37,10 +37,10 @@
       </span>
     </div>
     {{#each rows}}
-    <div class="ncmm-rule" data-index="{{index}}">
-      <select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlist'}}">
-        {{selectOptions playlists selected=playlistId blank=""}}
-      </select>
+    <div class="ncmm-rule ncmm-picker" data-index="{{index}}">
+      <multi-select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlists'}}">
+        {{selectOptions playlists selected=playlistIds}}
+      </multi-select>
       <select data-field="track" aria-label="{{localize 'NCMM.Common.Track'}}">
         {{selectOptions tracks selected=trackId blank=""}}
       </select>
@@ -61,6 +61,10 @@
     {{/each}}
   </div>
   {{#if hasErrors}}<p class="ncmm-error">{{localize "NCMM.Token.InvalidEntries"}}</p>{{/if}}
+  <div class="ncmm-repeat-warning" hidden>
+    <span></span>
+    <button type="button"><i class="fa-solid fa-repeat" inert></i> {{localize "NCMM.Repeat.TurnOff"}}</button>
+  </div>
 
   <div class="ncmm-actions">
     <button type="button" data-action="previewRule"><i class="fa-solid fa-magnifying-glass" inert></i> {{localize "NCMM.Token.PreviewRule"}}</button>

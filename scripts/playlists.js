@@ -3,6 +3,7 @@
  */
 
 import { MODULE_ID, TEMPLATE_PATH } from "./constants.js";
+import { bindRepeatWarning } from "./form-helpers.js";
 import { getSetting, setSetting } from "./settings.js";
 import { exportMusicConfig, importMusicConfig } from "./transfer.js";
 
@@ -45,6 +46,11 @@ export class PlaylistManager extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = await super._prepareContext(options);
     const defaultPlaylist = getSetting("defaultPlaylist");
     context.defaultPlaylist = defaultPlaylist;
+    context.mode = getSetting("combatPlaylistMode");
+    context.modes = [
+      {value: "pick", label: "NCMM.Playlists.ModePick"},
+      {value: "combine", label: "NCMM.Playlists.ModeCombine"}
+    ];
     context.playlists = game.playlists.contents.map(p => ({
       id: p.id,
       name: p.name,
@@ -58,9 +64,23 @@ export class PlaylistManager extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.#search.bind(this.element);
-    for ( const checkbox of this.element.querySelectorAll("input[data-playlist]") ) {
+    const body = this.element.querySelector(".ncmm-body");
+    const mode = this.element.querySelector("select[name=combatPlaylistMode]");
+    const checkboxes = [...this.element.querySelectorAll("input[data-playlist]")];
+    const refreshWarning = bindRepeatWarning(this.element, () => {
+      const ticked = checkboxes.filter(c => c.checked).map(c => c.dataset.playlist);
+      return (mode.value === "combine") && (ticked.length > 1) ? ticked : [];
+    });
+    const applyMode = () => {
+      body.dataset.mode = mode.value;
+      refreshWarning();
+    };
+    mode.addEventListener("change", applyMode);
+    applyMode();
+    for ( const checkbox of checkboxes ) {
       checkbox.addEventListener("change", () => {
         if ( !checkbox.checked && (this.#defaultInput.value === checkbox.dataset.playlist) ) this.#setDefault("");
+        refreshWarning();
       });
     }
   }
@@ -117,6 +137,7 @@ export class PlaylistManager extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if ( updates.length ) await foundry.documents.Playlist.updateDocuments(updates);
     await setSetting("defaultPlaylist", data.defaultPlaylist ?? "");
+    await setSetting("combatPlaylistMode", data.combatPlaylistMode === "combine" ? "combine" : "pick");
   }
 }
 

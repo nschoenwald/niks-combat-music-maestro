@@ -3,8 +3,8 @@
  */
 
 import { DEFAULT_ENCOUNTER_PRIORITY, HOOKS, MODULE_ID, TEMPLATE_PATH, t, tf } from "./constants.js";
-import { fillTrackSelect, playlistChoices, trackChoices } from "./form-helpers.js";
-import { createPriorityList, getCombatMusic, musicLabel, parseMusic, stringifyMusic } from "./music.js";
+import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
+import { createPriorityList, getCombatMusic, musicLabel, parseMusic } from "./music.js";
 import { getSetting, isModuleEnabled } from "./settings.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -43,13 +43,12 @@ class EncounterMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const selected = parseMusic(this.combat.getFlag(MODULE_ID, "music")).data;
-    const playlistId = selected?.playlist.id ?? "";
+    const {playlistIds, trackId} = pickerState(this.combat.getFlag(MODULE_ID, "music"));
     context.rootId = this.id;
-    context.playlists = playlistChoices(playlistId);
-    context.tracks = trackChoices(playlistId);
-    context.selectedPlaylist = playlistId;
-    context.selectedTrack = selected?.track?.id ?? "";
+    context.playlists = playlistChoices(playlistIds);
+    context.tracks = trackChoices(playlistIds);
+    context.selectedPlaylists = playlistIds;
+    context.selectedTrack = trackId;
     context.priority = this.combat.getFlag(MODULE_ID, "priority") ?? DEFAULT_ENCOUNTER_PRIORITY;
     context.buttons = [{type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save"}];
     return context;
@@ -57,20 +56,14 @@ class EncounterMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    const playlist = this.element.querySelector("select[name=playlist]");
-    playlist.addEventListener("change", () => {
-      fillTrackSelect(this.element.querySelector("select[name=track]"), playlist.value);
-    });
+    bindPickers(this.element);
   }
 
   /** @this {EncounterMusicConfig} */
   static async #onSubmit(_event, _form, submitData) {
-    const {playlist: playlistId, track: trackId, priority} = submitData.object;
-    const playlist = game.playlists.get(playlistId);
-    const track = playlist?.sounds.get(trackId);
     await this.combat.update({flags: {[MODULE_ID]: {
-      music: stringifyMusic(track ?? playlist),
-      priority: priority ?? DEFAULT_ENCOUNTER_PRIORITY
+      music: readPicker(this.element.querySelector(".ncmm-picker")),
+      priority: submitData.object.priority ?? DEFAULT_ENCOUNTER_PRIORITY
     }}});
   }
 }

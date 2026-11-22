@@ -3,8 +3,8 @@
  */
 
 import { DEFAULT_TRAIT_PRIORITY, HOOKS, MODULE_ID, TEMPLATE_PATH, debugLog } from "./constants.js";
-import { fillTrackSelect, playlistChoices, trackChoices } from "./form-helpers.js";
-import { parseMusic, refreshTurnMusic, stringifyMusic } from "./music.js";
+import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
+import { combineMusic, parseMusic, refreshTurnMusic, stringifyMusic } from "./music.js";
 import { getSetting, setSetting } from "./settings.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -42,35 +42,32 @@ class TraitMusicManager extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     this.#rules ??= foundry.utils.deepClone(getSetting("traitRules") ?? []);
-    context.rules = this.#rules.map(rule => ({
-      ...rule,
-      playlists: playlistChoices(rule.playlistId),
-      tracks: trackChoices(rule.playlistId)
-    }));
+    context.rules = this.#rules.map(rule => {
+      const {playlistIds, trackId} = pickerState(rule.music);
+      return {
+        ...rule,
+        playlistIds,
+        trackId,
+        playlists: playlistChoices(playlistIds),
+        tracks: trackChoices(playlistIds)
+      };
+    });
     context.buttons = [{type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save"}];
     return context;
   }
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    for ( const select of this.element.querySelectorAll("select[data-field=playlist]") ) {
-      select.addEventListener("change", () => {
-        fillTrackSelect(select.closest(".ncmm-rule").querySelector("select[data-field=track]"), select.value);
-      });
-    }
+    bindPickers(this.element);
   }
 
   #readRules() {
     return [...this.element.querySelectorAll(".ncmm-rule[data-index]")].map(row => {
       const value = field => row.querySelector(`[data-field=${field}]`).value;
-      const playlist = game.playlists.get(value("playlist"));
-      const track = playlist?.sounds.get(value("track"));
       const priority = Number.parseFloat(value("priority"));
       return {
         trait: value("trait").trim().toLowerCase(),
-        playlistId: playlist?.id ?? "",
-        trackId: track?.id ?? "",
-        music: stringifyMusic(track ?? playlist),
+        music: readPicker(row),
         priority: Number.isFinite(priority) ? priority : DEFAULT_TRAIT_PRIORITY
       };
     });
@@ -79,7 +76,7 @@ class TraitMusicManager extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @this {TraitMusicManager} */
   static #onAddRule() {
     this.#rules = this.#readRules();
-    this.#rules.push({trait: "", playlistId: "", trackId: "", music: "", priority: DEFAULT_TRAIT_PRIORITY});
+    this.#rules.push({trait: "", music: "", priority: DEFAULT_TRAIT_PRIORITY});
     this.render();
   }
 
@@ -138,6 +135,9 @@ export function exportTraitRules() {
   return (getSetting("traitRules") ?? []).flatMap(rule => {
     const data = parseMusic(rule.music).data;
     if ( !data ) return [];
+    if ( data.mix ) {
+      return [{trait: rule.trait, priority: rule.priority, playlistNames: data.playlists.map(p => p.name)}];
+    }
     return [{
       trait: rule.trait,
       priority: rule.priority,
@@ -149,17 +149,16 @@ export function exportTraitRules() {
 
 export async function importTraitRules(rules, playlists) {
   if ( !isPf2e() || !Array.isArray(rules) ) return;
+  const find = name => playlists.get(name) ?? game.playlists.getName(name);
   const resolved = rules.flatMap(rule => {
-    const playlist = playlists.get(rule.playlistName) ?? game.playlists.getName(rule.playlistName);
+    if ( Array.isArray(rule.playlistNames) ) {
+      const music = combineMusic(rule.playlistNames.map(find).filter(Boolean));
+      return music ? [{trait: rule.trait, priority: rule.priority, music}] : [];
+    }
+    const playlist = find(rule.playlistName);
     if ( !playlist ) return [];
     const track = rule.trackName ? playlist.sounds.getName(rule.trackName) : null;
-    return [{
-      trait: rule.trait,
-      priority: rule.priority,
-      playlistId: playlist.id,
-      trackId: track?.id ?? "",
-      music: stringifyMusic(track ?? playlist)
-    }];
+    return [{trait: rule.trait, priority: rule.priority, music: stringifyMusic(track ?? playlist)}];
   });
   await setSetting("traitRules", resolved);
 }
