@@ -1,0 +1,31 @@
+<div class="ncmm-body">
+  <p class="hint">{{localize "NCMM.Playlists.Intro"}}</p>
+  <search>
+    <input type="search" autocomplete="off" placeholder="{{localize 'NCMM.Playlists.Filter'}}"
+      aria-label="{{localize 'NCMM.Playlists.Filter'}}">
+  </search>
+  <input type="hidden" name="defaultPlaylist" value="{{defaultPlaylist}}">
+  <ul class="ncmm-list plain">
+    {{#each playlists}}
+    <li class="ncmm-list-row">
+      <label>
+        <input type="checkbox" name="combat.{{id}}" data-playlist="{{id}}" {{checked active}}>
+        <span class="ncmm-playlist-name">{{name}}</span>
+      </label>
+      <button type="button" class="ncmm-icon-button ncmm-star {{#if isDefault}}active{{/if}}" data-action="toggleDefault"
+        data-playlist="{{id}}" data-tooltip="NCMM.Playlists.Default" aria-label="{{localize 'NCMM.Playlists.Default'}}"
+        aria-pressed="{{#if isDefault}}true{{else}}false{{/if}}">
+        <i class="{{#if isDefault}}fa-solid{{else}}fa-regular{{/if}} fa-star" inert></i>
+      </button>
+    </li>
+    {{else}}
+    <li class="hint">{{localize "NCMM.Playlists.None"}}</li>
+    {{/each}}
+  </ul>
+  <p class="hint"><i class="fa-solid fa-star ncmm-accent" inert></i> {{localize "NCMM.Playlists.DefaultHint"}}</p>
+  <div class="ncmm-actions">
+    <button type="button" data-action="exportConfig"><i class="fa-solid fa-file-export" inert></i> {{localize "NCMM.Transfer.Export"}}</button>
+    <button type="button" data-action="importConfig"><i class="fa-solid fa-file-import" inert></i> {{localize "NCMM.Transfer.Import"}}</button>
+  </div>
+  <p class="hint">{{localize "NCMM.Transfer.Hint"}}</p>
+</div>

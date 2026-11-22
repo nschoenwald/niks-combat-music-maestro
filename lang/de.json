@@ -1,0 +1,125 @@
+{
+  "NCMM": {
+    "Title": "Nik's Combat Music Maestro",
+    "Common": {
+      "Playlist": "Playlist",
+      "Track": "Titel",
+      "Priority": "Priorität"
+    },
+    "Settings": {
+      "enabled": {
+        "Name": "Kampfmusik aktivieren",
+        "Hint": "Schaltet die automatische Kampfmusik ein oder aus, ohne Neuladen."
+      },
+      "allowAllPlaylists": {
+        "Name": "Alle Playlists erlauben",
+        "Hint": "Token-, Begegnungs- und Merkmalsmusik kann jede Playlist verwenden, nicht nur Kampf-Playlists."
+      },
+      "pauseAmbience": {
+        "Name": "Ambiente pausieren",
+        "Hint": "Pausiert alles, was gerade läuft, sobald die Kampfmusik startet, und setzt es nach dem Kampf fort."
+      },
+      "pauseTrack": {
+        "Name": "Titel pausieren",
+        "Hint": "Beim Musikwechsel wird ein einzelner Titel pausiert und läuft später an derselben Stelle weiter. Ganze Playlists werden immer gestoppt."
+      },
+      "enableInspector": {
+        "Name": "Kampfmusik-Inspektor aktivieren",
+        "Hint": "Fügt dem Menü der Kampfübersicht einen Eintrag hinzu, der zeigt, welche Musik antritt und warum eine davon gewonnen hat."
+      },
+      "debugLogging": {
+        "Name": "Debug-Protokoll",
+        "Hint": "Schreibt ausführliche Meldungen in die Browser-Konsole."
+      }
+    },
+    "Keybinding": {
+      "Name": "Kampfmusik umschalten",
+      "Hint": "Schaltet die automatische Kampfmusik ein oder aus."
+    },
+    "Notify": {
+      "Enabled": "{title}: an.",
+      "Disabled": "{title}: aus."
+    },
+    "Error": {
+      "Invalid": "Kampfmusik: ungültiger Musikverweis „{reference}“.",
+      "NoPlaylist": "Kampfmusik: Playlist „{id}“ nicht gefunden.",
+      "NoTrack": "Kampfmusik: Titel „{id}“ nicht in Playlist „{playlist}“ gefunden."
+    },
+    "Playlists": {
+      "Title": "Kampf-Playlists",
+      "MenuName": "Kampf-Playlists",
+      "MenuLabel": "Kampf-Playlists",
+      "MenuHint": "Wähle deine Kampf-Playlists und einen Standard aus und exportiere oder importiere sie.",
+      "Intro": "Wähle die Playlists aus, die im Kampf laufen können.",
+      "Filter": "Playlists filtern",
+      "Default": "Standard-Playlist",
+      "DefaultHint": "Die Standard-Playlist hat Priorität 1, alle anderen Kampf-Playlists haben Priorität 0.",
+      "None": "Diese Welt hat noch keine Playlists."
+    },
+    "Transfer": {
+      "Export": "Exportieren",
+      "Import": "Importieren",
+      "Hint": "Überträgt Kampf-Playlists und Merkmalsregeln als JSON-Datei zwischen Welten. Exporte aus Combat Music Master funktionieren auch.",
+      "Exported": "Kampfmusik-Konfiguration exportiert.",
+      "Imported": "Kampfmusik-Konfiguration importiert.",
+      "InvalidJson": "Diese Datei ist kein gültiges JSON.",
+      "InvalidFile": "Diese Datei ist kein Kampfmusik-Export.",
+      "Failed": "Der Import ist fehlgeschlagen. Details stehen in der Konsole."
+    },
+    "Encounter": {
+      "Title": "Begegnungsmusik",
+      "Menu": "Begegnungsmusik festlegen",
+      "TrackHint": "Leer lassen, um die ganze Playlist abzuspielen."
+    },
+    "Inspector": {
+      "Title": "Kampfmusik-Inspektor",
+      "Menu": "Kampfmusik untersuchen",
+      "Disabled": "{title} ist ausgeschaltet.",
+      "NotStarted": "Der Kampf hat noch nicht begonnen.",
+      "Playing": "Es läuft {music} ({source}).",
+      "NothingPlaying": "Es läuft keine Kampfmusik.",
+      "SourceSettings": "Kampf-Playlist",
+      "SourceEncounter": "Begegnung",
+      "SourceTrait": "Merkmal: {trait}",
+      "SourceToken": "Token: {name}"
+    },
+    "Token": {
+      "Title": "Kampfmusik: {name}",
+      "Header": "Kampfmusik",
+      "Open": "Konfigurieren",
+      "Active": "Token-Musik verwenden",
+      "TurnOnly": "Nur im Zug dieses Tokens",
+      "TurnOnlyHint": "Die Musik tritt nur im Zug dieses Tokens an. Ihre Priorität gilt weiterhin.",
+      "PriorityHint": "Die höchste Priorität gewinnt. Bei Gleichstand entscheidet der Zufall, und bereits laufende Musik bleibt.",
+      "Resource": "Verfolgte Ressource",
+      "ResourceValue": "Aktueller Wert",
+      "ResourceMax": "Maximalwert",
+      "ResourceHint": "Jede Zeile unten läuft, solange diese Ressource bei oder unter ihrem Prozentwert liegt.",
+      "Threshold": "Bis zu (%)",
+      "AddTrack": "Titel hinzufügen",
+      "RemoveTrack": "Titel entfernen",
+      "PreviewRow": "Diese Zeile abspielen",
+      "StopRow": "Diese Zeile stoppen",
+      "PreviewRule": "Welche Musik läuft jetzt?",
+      "ApplyControlled": "Auf ausgewählte Tokens anwenden",
+      "InvalidEntries": "Ein Teil der Musik in dieser Liste existiert nicht mehr. Wähle neue Musik aus und speichere.",
+      "NoRowMusic": "Diese Zeile hat keine gültige Playlist und keinen gültigen Titel.",
+      "NoMusic": "{name} hat für den aktuellen Wert keine Musik.",
+      "WouldPlay": "{name}: {music}",
+      "Previewing": "{music} wird abgespielt.",
+      "NoControlled": "Wähle zuerst mindestens ein weiteres Token aus.",
+      "Applied": "Einstellungen auf {count} Token(s) angewendet."
+    },
+    "Traits": {
+      "Title": "Musikregeln für Merkmale",
+      "MenuName": "Musikregeln für Merkmale",
+      "MenuLabel": "Merkmalsregeln",
+      "MenuHint": "Verknüpfe Pathfinder-2e-Merkmale mit Musik, die läuft, wenn solche Kreaturen am Kampf teilnehmen.",
+      "Intro": "Hat ein nicht freundlicher Kampfteilnehmer eines dieser Merkmale, tritt seine Musik mit der angegebenen Priorität an.",
+      "Trait": "Merkmal",
+      "Placeholder": "z. B. undead",
+      "AddRule": "Regel hinzufügen",
+      "RemoveRule": "Regel entfernen"
+    }
+  }
+}

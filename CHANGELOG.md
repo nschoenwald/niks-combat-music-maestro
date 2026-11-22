@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [14.0.0] - 2026-11-22
+
+First release of Nik's Combat Music Maestro, a fork of Combat Music Master 2.3.4 by Mad Wizard. It has its own module ID. Export your setup in the old module and import it here to bring over combat playlists, the default playlist and PF2e trait rules. Encounter and token music have to be set again.
+
+### Changed
+- **New Look**: All windows follow Foundry's light and dark themes, and the module no longer changes the look of other windows.
+- **Translations**: The module can now be translated and ships in English and German.
+- **Export and Import**: Moved into the Combat Playlists window.
+- **Settings**: Pause Tracks and the Inspector no longer need a reload.
+
+### Fixed
+- **Music Jumping Between Turns**: With several combat playlists and no default, the music could change on every turn. Music that's playing now stays when it's tied for first place.
+- **HP-Based Music**: Now works for linked actors, such as player characters, and also when a token that isn't currently playing drops below its threshold.
+- **Tokens Without a Bar**: A token without a tracked value no longer stops the combat music from working.
+- **Prototype Tokens**: The Combat Music window now opens for prototype tokens.
+- **Token Sheet Toggle**: Use Token Music now saves reliably from an open token sheet.
+- **Tracked Resource in Other Languages**: The resource list is no longer empty when Foundry isn't in English.
+- **Ambience**: No longer stops or resumes when you edit a combat that hasn't started, or delete a combat that wasn't playing music. Music also starts reliably when the chosen playlist was already playing as ambience.
+- **After Combat**: Combat playlists are stopped properly, and tracks start from the beginning in the next fight.
+- **Several GMs**: Only one GM's client controls the music, so changes no longer run twice.
+- **Player Errors**: Players no longer get permission errors when the GM changes trait rules.
+- **Encounter and Token Music Without Combat Playlists**: With Allow All Playlists, this music now plays even if no combat playlist is ticked.
+- **Deleted Music**: A deleted playlist or track no longer blocks the music. The next best option plays.
+- **Priorities and Thresholds**: A priority of 0 and decimal values are kept, and rows work in any order.
+- **Combat Playlists Window**: Saving can no longer mix up playlists when one was added while the window was open.
+- **PF2e Trait Rules**: The rules now load reliably, and imports keep rules that use non-combat playlists.
+- **Import**: Incomplete files no longer abort halfway, and new playlists no longer default to soundboard mode.

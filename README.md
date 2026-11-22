@@ -1,68 +1,140 @@
-# Foundry VTT - 🎹 Combat Music Master
+# Nik's Combat Music Maestro
 
-![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/elizeuangelo/fvtt-module-combat-music-master)
-![GitHub Releases](https://img.shields.io/github/downloads/elizeuangelo/fvtt-module-combat-music-master/latest/combat-music-master.zip)
-![GitHub All Releases](https://img.shields.io/github/downloads/elizeuangelo/fvtt-module-combat-music-master/combat-music-master.zip?label=downloads)
+[![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-V14-orange.svg)](https://foundryvtt.com)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Latest Release](https://img.shields.io/github/v/release/nschoenwald/niks-combat-music-maestro?color=purple)](https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest)
 
-Control your battle music! Automatically play songs amongst your combat playlists when combat starts.
+Plays the right music in combat, for **Foundry VTT (v14)** and any game system. Choose your combat playlists, give encounters and tokens their own music, change the track when a boss gets low on HP, and pause the ambience until the fight is over.
 
-## How does it work?
-> **_Priorities_**: every music has a priority number, the higher priority for the turn wins. Draws are randomly selected.
+> A fork of [Combat Music Master](https://github.com/Elder-Labs-HQ/fvtt-module-combat-music-master) by **Mad Wizard**, maintained for Foundry VTT V14.
 
-On every combat turn, the module checks for the highest priority playlist for given turn, following these simple rules:
+---
 
--   All Combat Playlists have **priority 0**
--   The default playlist (⭐), if set, has **priority 1**
--   Every token can have their own associated playlist or music with a set priority, this means every token can affect the music played
--   You can set a music for a token to only affect its turn
--   You can also set a specific music or playlist with priority for the encounter
+> [!NOTE]
+> **Switching from Combat Music Master?** This module has its own module ID, so it doesn't see the old module's settings. Export your configuration in the old module, disable it, enable this one and import the file under **Combat Playlists**. That brings over your combat playlists, the default playlist and PF2e trait rules. Encounter and token music have to be set again.
 
-### Pathfinder 2
--   You can also set combat playlists for creature traits, using the "Traits Rules" configuration
+---
 
-## Installation
+## ⚡ Quick Navigation
 
-In the setup screen, use the manifest URL https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/module.json to install the module.
+- [🎼 How the Music Is Chosen](#-how-the-music-is-chosen)
+- [🎵 Combat Playlists](#-combat-playlists)
+- [⚔️ Encounter Music](#️-encounter-music)
+- [🧙 Token Music](#-token-music)
+- [🐉 Pathfinder 2e Trait Rules](#-pathfinder-2e-trait-rules)
+- [🔍 Combat Music Inspector](#-combat-music-inspector)
+- [⚙️ Settings](#️-settings)
+- [🧩 For Module Developers](#-for-module-developers)
+- [📦 Installation](#-installation)
+- [🙏 Credits](#-credits)
+- [❤️ Modules by Nik](#️-modules-by-nik)
 
-## How to Use
+---
 
-### Configuration
-First things first! Let's start by configuring the module, so the module knows what playlists are your **Combat Playlists**.
+## 🎼 How the Music Is Chosen
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/configuring-playlists.gif)
+On every turn, all music that applies competes, and the **highest priority wins**:
 
+| Source | Default priority |
+|---|---|
+| Combat playlist | 0 |
+| Default combat playlist (⭐) | 1 |
+| Encounter music | 5 |
+| Token music | 10 |
+| PF2e trait rule | 15 |
 
-> **_Combat Playlist_**: a global playlist with priority 0, which will be available for selection on other configurations.
+Ties are drawn at random. Music that is already playing stays when it's tied for first place, so the music doesn't jump around between turns. Music that no longer exists is skipped and the next best option plays.
 
-> **_Default Playlist (⭐)_**: a combat playlist with priority 1, meaning it will always have higher priority over the other combat playlists.
+When the combat ends, the combat music stops and the paused ambience continues.
 
+## 🎵 Combat Playlists
 
-### Encounter Specific Track
+Open **Game Settings > Configure Settings > Nik's Combat Music Maestro > Combat Playlists**. Tick the playlists that can play in combat, and click a star to make one the default. **Export** and **Import** move this setup between worlds as a JSON file.
 
-You can configure a specific track for the encounter on the context menu, "Set Encounter Music", default priority for this track is 5 but can be configured.
+## ⚔️ Encounter Music
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/encounter-context.png)
+Open the menu in the Combat Tracker's header and choose **Set Encounter Music**. Pick a playlist, optionally a single track, and a priority.
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/encounter-app.png)
+## 🧙 Token Music
 
-### Token Configuration
+Open it with the **Combat Music** row in the token configuration, or from the window's header menu. This works for placed tokens and prototype tokens.
 
-You can access the token configuration in 2 forms: some shortcuts and buttons will be injected into the token configuration app, but there is also a fallback in the token configuration context menu just in case your system have changed the application:
+- **Use Token Music** turns the token's rules on.
+- **Only on This Token's Turn** limits the music to the token's turn.
+- **Priority** decides how it competes with other music.
+- **Tracked Resource** and the rows below change the music with a value such as HP. A row plays while the value is at or below its percentage: for example the normal theme at 100% and a desperate one at 25%. An empty row stands for any combat playlist.
+- **Which Music Plays Now?** checks the rules in the window, even before saving.
+- **Apply to Selected Tokens** copies the rules to the other selected tokens.
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/token-config-injection.png)
+## 🐉 Pathfinder 2e Trait Rules
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/token-config-context.png)
+In Pathfinder 2e worlds, **Trait Rules** in the module settings link creature traits such as `undead` to music. A rule applies when a non-friendly combatant has the trait.
 
-The token configuration app can do several different things:
-- You can set a track or playlist to only compete with other tracks when this very specific token is inside the encounter
-- You can make the track to only compete when its the token turn
-- You can make it so the track changes based on some tracked resource criteria, common use is changing tracks when HP is below a threshold or when the actor dies
+## 🔍 Combat Music Inspector
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/token-app.png)
+Turn on **Enable Combat Music Inspector** to get **Inspect Combat Music** in the Combat Tracker's menu. It lists all competing music with its source and priority, and marks what's playing.
 
+## ⚙️ Settings
 
-### Importing and Exporting Configurations
+| Setting | What it does |
+|---|---|
+| **Enable Combat Music** | Turns the automation on or off, without a reload. There's also an unbound keybinding for it. |
+| **Allow All Playlists** | Token, encounter and trait music can use every playlist. |
+| **Pause Ambience** | Pauses what's playing when the combat music starts and resumes it afterwards. |
+| **Pause Tracks** | A single track that gets replaced continues where it left off when it comes back. |
+| **Enable Combat Music Inspector** | Adds the inspector to the Combat Tracker's menu. |
+| **Debug Logging** | Writes details to the browser console. |
 
-In the app configuration there are two buttons for handling import/export between worlds:
+The music is controlled by the active GM's client. Players only hear it.
 
-![Presentation](https://raw.githubusercontent.com/elizeuangelo/fvtt-module-combat-music-master/main/assets/import-export.png)
+## 🧩 For Module Developers
+
+`game.modules.get("niks-combat-music-maestro").api` offers `isEnabled()`, `setEnabled(enabled)`, `toggleEnabled()`, `setCombatMusic(sound, combat, source)` and `setTokenConfig(token, resource, sounds, priority, turnOnly, active)`.
+
+Hooks: `niks-combat-music-maestro.priorityList` (`list`, `combat`) to add candidates to the `Map`, `niks-combat-music-maestro.musicChanged` (`music`, `source`, `combat`) and `niks-combat-music-maestro.enabledChanged` (`enabled`).
+
+## 📦 Installation
+
+### Via Manifest URL
+Paste the following manifest URL into Foundry's **Manifest URL** field:
+```
+https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest/download/module.json
+```
+
+## 🙏 Credits
+
+Based on [Combat Music Master](https://github.com/Elder-Labs-HQ/fvtt-module-combat-music-master) by **Mad Wizard**, licensed under MIT. Thank you for the original module!
+
+---
+
+## ❤️ Modules by Nik
+
+### 🧩 Nik's Tweaks
+* **[Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)** – System-independent quality-of-life tweaks and the shared settings dashboard of Nik's Tweaks modules.
+
+### 🎲 D&D 5e Specific
+* **[Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks)** – Consolidated collection of quality-of-life enhancements and combat automation tweaks for DnD5e.
+* **[Nik's Give & Take](https://github.com/nschoenwald/niks-give-and-take)** – Players hand items and money to other characters and the party, and take them from the party's stash.
+
+### ⚔️ Combat & Token Tools
+* **[Nik's Action HUD](https://github.com/nschoenwald/niks-action-hud)** – Sleek, modern canvas-docked Action HUD for quick access to attacks, spells, inventory, and utility rolls.
+* **[Nik's Combat Music Maestro](https://github.com/nschoenwald/niks-combat-music-maestro)** – Plays the right music in combat, by priority, per encounter and per token, and pauses the ambience until the fight is over.
+* **[Nik's Effects Panel](https://github.com/nschoenwald/niks-effects-panel)** – Floating panel next to the sidebar that shows the selected token's active effects, to check, disable or remove them without opening the character sheet.
+* **[Nik's Token Tags](https://github.com/nschoenwald/niks-token-tags)** – Automatically numbers duplicate combatant NPCs (A, B, C…) with color-coded letter overlays.
+* **[Nik's Shared NPC Initiative](https://github.com/nschoenwald/niks-shared-npc-initiative)** – Groups NPCs of the same type in combat so they share a single initiative roll.
+* **[Nik's Movement Control](https://github.com/nschoenwald/niks-movement-control)** – GM controls to toggle player movement and automatically restrict/allow movement on combat start and end.
+* **[Nik's Token Motion](https://github.com/nschoenwald/niks-token-motion)** – Tokens hop square by square like miniatures, lift and set down like chess pieces, or glide smoothly, and long moves no longer crawl across the map.
+* **[Nik's Tiny Change Logs](https://github.com/nschoenwald/niks-tiny-changelogs)** – Compact, single-line chat messages logging token HP and Temp HP changes.
+
+### 🎨 Visuals & Display
+* **[Nik's Dynamic Roll Area](https://github.com/nschoenwald/niks-dynamic-roll-area)** – Dynamically restricts Dice So Nice 3D dice rolling area to exclude the sidebar / chat log across all screen resolutions and window sizes.
+
+### ⚙️ Utilities & System Management
+* **[Nik's Settings Locks](https://github.com/nschoenwald/niks-settings-locks)** – Soft-lock and hard-lock client settings and keybindings across all connected players.
+* **[Nik's Compendium Search Tweaks](https://github.com/nschoenwald/niks-compendium-search-tweaks)** – Configure which compendium packs are included or excluded from native sidebar search.
+* **[Nik's Copy Environment](https://github.com/nschoenwald/niks-copy-environment)** – Copy the list of systems, modules, and versions, and export/import game and player settings.
+* **[Nik's Show & Tell](https://github.com/nschoenwald/niks-show-and-tell)** – Share popout images to chat and paste image files directly into chat messages.
+* **[Nik's Zoom / Pan Options](https://github.com/nschoenwald/niks-zoom-pan-options)** – Touchpad and scroll wheel pan/zoom controls and canvas navigation enhancements.
+* **[Nik's Scene Transformations](https://github.com/nschoenwald/niks-scene-transformations)** – Rotate scenes or add playable space around them, with tokens, walls, lights, tiles and regions moved along so everything stays in place.
+* **[Nik's Wall Height](https://github.com/nschoenwald/niks-wall-height)** – Give walls a bottom and top elevation, so tokens, lights and sounds above or below a wall ignore it.
+* **[Nik's Scene Defaults](https://github.com/nschoenwald/niks-scene-defaults)** – Set your own defaults for new scenes (grid, vision, fog, lighting, background and more), so you don't have to change them on every scene.

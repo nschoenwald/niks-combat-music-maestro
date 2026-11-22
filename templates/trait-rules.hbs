@@ -1,0 +1,33 @@
+<div class="ncmm-body">
+  <p class="hint">{{localize "NCMM.Traits.Intro"}}</p>
+  <div class="ncmm-rules ncmm-trait-rules">
+    <div class="ncmm-rule ncmm-rule-header">
+      <span>{{localize "NCMM.Traits.Trait"}}</span>
+      <span>{{localize "NCMM.Common.Playlist"}}</span>
+      <span>{{localize "NCMM.Common.Track"}}</span>
+      <span>{{localize "NCMM.Common.Priority"}}</span>
+      <span class="ncmm-rule-controls">
+        <button type="button" class="ncmm-icon-button" data-action="addRule" data-tooltip="NCMM.Traits.AddRule"
+          aria-label="{{localize 'NCMM.Traits.AddRule'}}"><i class="fa-solid fa-plus" inert></i></button>
+      </span>
+    </div>
+    {{#each rules}}
+    <div class="ncmm-rule" data-index="{{@index}}">
+      <input type="text" data-field="trait" value="{{trait}}" placeholder="{{localize 'NCMM.Traits.Placeholder'}}"
+        aria-label="{{localize 'NCMM.Traits.Trait'}}">
+      <select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlist'}}">
+        {{selectOptions playlists selected=playlistId blank=""}}
+      </select>
+      <select data-field="track" aria-label="{{localize 'NCMM.Common.Track'}}">
+        {{selectOptions tracks selected=trackId blank=""}}
+      </select>
+      <input type="number" data-field="priority" value="{{priority}}" step="any"
+        aria-label="{{localize 'NCMM.Common.Priority'}}">
+      <span class="ncmm-rule-controls">
+        <button type="button" class="ncmm-icon-button" data-action="removeRule" data-tooltip="NCMM.Traits.RemoveRule"
+          aria-label="{{localize 'NCMM.Traits.RemoveRule'}}"><i class="fa-solid fa-xmark" inert></i></button>
+      </span>
+    </div>
+    {{/each}}
+  </div>
+</div>

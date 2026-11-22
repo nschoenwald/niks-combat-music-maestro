@@ -1,0 +1,69 @@
+<div class="ncmm-body">
+  <div class="form-group">
+    <label>{{localize "NCMM.Token.Active"}}</label>
+    <div class="form-fields"><input type="checkbox" name="active" {{checked active}}></div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "NCMM.Token.TurnOnly"}}</label>
+    <div class="form-fields"><input type="checkbox" name="turnOnly" {{checked turnOnly}}></div>
+    <p class="hint">{{localize "NCMM.Token.TurnOnlyHint"}}</p>
+  </div>
+  <div class="form-group">
+    <label>{{localize "NCMM.Common.Priority"}}</label>
+    <div class="form-fields"><input type="number" name="priority" value="{{priority}}" step="any"></div>
+    <p class="hint">{{localize "NCMM.Token.PriorityHint"}}</p>
+  </div>
+  <div class="form-group">
+    <label>{{localize "NCMM.Token.Resource"}}</label>
+    <div class="form-fields">
+      <select name="resource">{{selectOptions attributes selected=resource blank="" valueAttr="value" labelAttr="label"}}</select>
+      <input type="number" class="ncmm-resource" data-resource-value value="{{resourceValue}}" disabled
+        aria-label="{{localize 'NCMM.Token.ResourceValue'}}">
+      <span class="sep">/</span>
+      <input type="number" class="ncmm-resource" data-resource-max value="{{resourceMax}}" disabled
+        aria-label="{{localize 'NCMM.Token.ResourceMax'}}">
+    </div>
+    <p class="hint">{{localize "NCMM.Token.ResourceHint"}}</p>
+  </div>
+
+  <div class="ncmm-rules ncmm-token-rules">
+    <div class="ncmm-rule ncmm-rule-header">
+      <span>{{localize "NCMM.Common.Playlist"}}</span>
+      <span>{{localize "NCMM.Common.Track"}}</span>
+      <span>{{localize "NCMM.Token.Threshold"}}</span>
+      <span class="ncmm-rule-controls">
+        <button type="button" class="ncmm-icon-button" data-action="addTrack" data-tooltip="NCMM.Token.AddTrack"
+          aria-label="{{localize 'NCMM.Token.AddTrack'}}"><i class="fa-solid fa-plus" inert></i></button>
+      </span>
+    </div>
+    {{#each rows}}
+    <div class="ncmm-rule" data-index="{{index}}">
+      <select data-field="playlist" aria-label="{{localize 'NCMM.Common.Playlist'}}">
+        {{selectOptions playlists selected=playlistId blank=""}}
+      </select>
+      <select data-field="track" aria-label="{{localize 'NCMM.Common.Track'}}">
+        {{selectOptions tracks selected=trackId blank=""}}
+      </select>
+      <input type="number" data-field="threshold" value="{{threshold}}" min="0" max="100" step="any"
+        aria-label="{{localize 'NCMM.Token.Threshold'}}" {{disabled isFirst}}>
+      <span class="ncmm-rule-controls">
+        <button type="button" class="ncmm-icon-button" data-action="previewRow" data-tooltip="NCMM.Token.PreviewRow"
+          aria-label="{{localize 'NCMM.Token.PreviewRow'}}"><i class="fa-solid fa-play" inert></i></button>
+        <button type="button" class="ncmm-icon-button" data-action="stopRow" data-tooltip="NCMM.Token.StopRow"
+          aria-label="{{localize 'NCMM.Token.StopRow'}}"><i class="fa-solid fa-stop" inert></i></button>
+        {{#unless isFirst}}
+        <button type="button" class="ncmm-icon-button" data-action="removeTrack" data-tooltip="NCMM.Token.RemoveTrack"
+          aria-label="{{localize 'NCMM.Token.RemoveTrack'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        {{/unless}}
+      </span>
+      {{#if error}}<p class="ncmm-error">{{error}}</p>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{#if hasErrors}}<p class="ncmm-error">{{localize "NCMM.Token.InvalidEntries"}}</p>{{/if}}
+
+  <div class="ncmm-actions">
+    <button type="button" data-action="previewRule"><i class="fa-solid fa-magnifying-glass" inert></i> {{localize "NCMM.Token.PreviewRule"}}</button>
+    <button type="button" data-action="applyToControlled"><i class="fa-solid fa-clone" inert></i> {{localize "NCMM.Token.ApplyControlled"}}</button>
+  </div>
+</div>

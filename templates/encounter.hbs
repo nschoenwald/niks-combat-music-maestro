@@ -1,0 +1,25 @@
+<div class="ncmm-body">
+  <div class="form-group">
+    <label for="{{rootId}}-playlist">{{localize "NCMM.Common.Playlist"}}</label>
+    <div class="form-fields">
+      <select id="{{rootId}}-playlist" name="playlist">
+        {{selectOptions playlists selected=selectedPlaylist blank=""}}
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-track">{{localize "NCMM.Common.Track"}}</label>
+    <div class="form-fields">
+      <select id="{{rootId}}-track" name="track">
+        {{selectOptions tracks selected=selectedTrack blank=""}}
+      </select>
+    </div>
+    <p class="hint">{{localize "NCMM.Encounter.TrackHint"}}</p>
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-priority">{{localize "NCMM.Common.Priority"}}</label>
+    <div class="form-fields">
+      <input id="{{rootId}}-priority" type="number" name="priority" value="{{priority}}" step="any">
+    </div>
+  </div>
+</div>

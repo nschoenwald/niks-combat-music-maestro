@@ -1,0 +1,190 @@
+/* Nik's Combat Music Maestro. Prefix: ncmm-.
+ * All windows follow the Core Apps theme through Foundry's own variables. */
+
+.ncmm-app {
+  --ncmm-gap: 0.5rem;
+  --ncmm-border: var(--color-border, rgb(127 127 127 / 0.5));
+  --ncmm-accent-color: var(--color-border-highlight, #ff6400);
+  --ncmm-muted: var(--color-text-secondary, currentColor);
+  --ncmm-error-color: var(--color-level-error, #c62828);
+  --ncmm-control: var(--input-height, 2rem);
+}
+
+.ncmm-app .ncmm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ncmm-gap);
+}
+
+.ncmm-app .ncmm-body > p {
+  margin: 0;
+}
+
+.ncmm-app .ncmm-accent {
+  color: var(--ncmm-accent-color);
+}
+
+/* Lists */
+.ncmm-app .ncmm-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 18rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--ncmm-border);
+  border-radius: 4px;
+}
+
+.ncmm-app .ncmm-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ncmm-gap);
+  min-height: var(--ncmm-control);
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+}
+
+.ncmm-app .ncmm-list-row[hidden] {
+  display: none;
+}
+
+.ncmm-app .ncmm-list-row + .ncmm-list-row {
+  border-top: 1px solid color-mix(in srgb, var(--ncmm-border) 50%, transparent);
+}
+
+.ncmm-app .ncmm-list-row > label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ncmm-gap);
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ncmm-app .ncmm-playlist-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ncmm-app .ncmm-winner {
+  background: color-mix(in srgb, var(--ncmm-accent-color) 12%, transparent);
+  box-shadow: 0 0 0 1px var(--ncmm-accent-color) inset;
+}
+
+.ncmm-app .ncmm-candidate {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ncmm-app .ncmm-candidate small {
+  color: var(--ncmm-muted);
+}
+
+.ncmm-app .ncmm-badge {
+  flex: none;
+  padding: 0.125rem 0.375rem;
+  font-size: var(--font-size-12, 0.75rem);
+  border: 1px solid var(--ncmm-border);
+  border-radius: 3px;
+}
+
+/* Buttons */
+.ncmm-app .ncmm-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ncmm-control);
+  height: var(--ncmm-control);
+  min-height: 0;
+  padding: 0;
+}
+
+.ncmm-app .ncmm-icon-button i {
+  margin: 0;
+}
+
+.ncmm-app .ncmm-star {
+  color: var(--ncmm-muted);
+  background: none;
+  border: none;
+}
+
+.ncmm-app .ncmm-star:hover,
+.ncmm-app .ncmm-star.active {
+  color: var(--ncmm-accent-color);
+}
+
+.ncmm-app .ncmm-actions {
+  display: flex;
+  gap: var(--ncmm-gap);
+}
+
+.ncmm-app .ncmm-actions > button {
+  flex: 1;
+}
+
+/* Rule tables */
+.ncmm-app .ncmm-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ncmm-app .ncmm-rule {
+  display: grid;
+  align-items: center;
+  gap: 0.25rem var(--ncmm-gap);
+}
+
+.ncmm-app .ncmm-token-rules .ncmm-rule {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) 7rem 6.5rem;
+}
+
+.ncmm-app .ncmm-trait-rules .ncmm-rule {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr) 4.5rem 2.25rem;
+}
+
+.ncmm-app .ncmm-rule-header {
+  font-weight: bold;
+}
+
+.ncmm-app .ncmm-rule select,
+.ncmm-app .ncmm-rule input {
+  width: 100%;
+  min-width: 0;
+}
+
+.ncmm-app .ncmm-rule-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.125rem;
+}
+
+.ncmm-app .ncmm-rule .ncmm-icon-button {
+  width: 2rem;
+}
+
+.ncmm-app .ncmm-resource {
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  text-align: center;
+}
+
+.ncmm-app .ncmm-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ncmm-error-color);
+  font-size: var(--font-size-12, 0.75rem);
+}
+
+/* Row added to Foundry's token configuration */
+.ncmm-token-row button {
+  flex: 1;
+}

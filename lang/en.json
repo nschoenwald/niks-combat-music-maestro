@@ -1,0 +1,125 @@
+{
+  "NCMM": {
+    "Title": "Nik's Combat Music Maestro",
+    "Common": {
+      "Playlist": "Playlist",
+      "Track": "Track",
+      "Priority": "Priority"
+    },
+    "Settings": {
+      "enabled": {
+        "Name": "Enable Combat Music",
+        "Hint": "Turns the automatic combat music on or off, without a reload."
+      },
+      "allowAllPlaylists": {
+        "Name": "Allow All Playlists",
+        "Hint": "Token, encounter and trait music can use every playlist instead of only combat playlists."
+      },
+      "pauseAmbience": {
+        "Name": "Pause Ambience",
+        "Hint": "Pauses everything that's playing when the combat music starts, and resumes it when the combat ends."
+      },
+      "pauseTrack": {
+        "Name": "Pause Tracks",
+        "Hint": "When the music switches, a single track is paused and later continues where it left off. Whole playlists are always stopped."
+      },
+      "enableInspector": {
+        "Name": "Enable Combat Music Inspector",
+        "Hint": "Adds an entry to the Combat Tracker's menu that shows which music is competing and why one of them won."
+      },
+      "debugLogging": {
+        "Name": "Debug Logging",
+        "Hint": "Writes detailed logs to the browser console."
+      }
+    },
+    "Keybinding": {
+      "Name": "Toggle Combat Music",
+      "Hint": "Turns the automatic combat music on or off."
+    },
+    "Notify": {
+      "Enabled": "{title}: on.",
+      "Disabled": "{title}: off."
+    },
+    "Error": {
+      "Invalid": "Combat Music: invalid music reference \"{reference}\".",
+      "NoPlaylist": "Combat Music: playlist \"{id}\" not found.",
+      "NoTrack": "Combat Music: track \"{id}\" not found in playlist \"{playlist}\"."
+    },
+    "Playlists": {
+      "Title": "Combat Playlists",
+      "MenuName": "Combat Playlists",
+      "MenuLabel": "Combat Playlists",
+      "MenuHint": "Choose your combat playlists and a default, and export or import them.",
+      "Intro": "Choose the playlists that can play during combat.",
+      "Filter": "Filter playlists",
+      "Default": "Default playlist",
+      "DefaultHint": "The default playlist has priority 1, all other combat playlists have priority 0.",
+      "None": "This world has no playlists yet."
+    },
+    "Transfer": {
+      "Export": "Export",
+      "Import": "Import",
+      "Hint": "Moves combat playlists and trait rules between worlds as a JSON file. Exports from Combat Music Master work too.",
+      "Exported": "Combat music configuration exported.",
+      "Imported": "Combat music configuration imported.",
+      "InvalidJson": "That file isn't valid JSON.",
+      "InvalidFile": "That file isn't a combat music export.",
+      "Failed": "The import failed. The console has the details."
+    },
+    "Encounter": {
+      "Title": "Encounter Music",
+      "Menu": "Set Encounter Music",
+      "TrackHint": "Leave empty to play the whole playlist."
+    },
+    "Inspector": {
+      "Title": "Combat Music Inspector",
+      "Menu": "Inspect Combat Music",
+      "Disabled": "{title} is turned off.",
+      "NotStarted": "The combat hasn't started.",
+      "Playing": "Playing {music} ({source}).",
+      "NothingPlaying": "No combat music is playing.",
+      "SourceSettings": "Combat playlist",
+      "SourceEncounter": "Encounter",
+      "SourceTrait": "Trait: {trait}",
+      "SourceToken": "Token: {name}"
+    },
+    "Token": {
+      "Title": "Combat Music: {name}",
+      "Header": "Combat Music",
+      "Open": "Configure",
+      "Active": "Use Token Music",
+      "TurnOnly": "Only on This Token's Turn",
+      "TurnOnlyHint": "The music only competes during this token's turn. Its priority still applies.",
+      "PriorityHint": "The highest priority wins. Ties are drawn at random, and music that's already playing stays.",
+      "Resource": "Tracked Resource",
+      "ResourceValue": "Current value",
+      "ResourceMax": "Maximum value",
+      "ResourceHint": "Each row below plays while this resource is at or below its percentage.",
+      "Threshold": "At or Below (%)",
+      "AddTrack": "Add track",
+      "RemoveTrack": "Remove track",
+      "PreviewRow": "Play this row",
+      "StopRow": "Stop this row",
+      "PreviewRule": "Which Music Plays Now?",
+      "ApplyControlled": "Apply to Selected Tokens",
+      "InvalidEntries": "Some music in this list no longer exists. Choose new music and save.",
+      "NoRowMusic": "This row has no valid playlist or track.",
+      "NoMusic": "{name} has no music for its current value.",
+      "WouldPlay": "{name}: {music}",
+      "Previewing": "Playing {music}.",
+      "NoControlled": "Select at least one other token first.",
+      "Applied": "Settings applied to {count} token(s)."
+    },
+    "Traits": {
+      "Title": "Trait Music Rules",
+      "MenuName": "Trait Music Rules",
+      "MenuLabel": "Trait Rules",
+      "MenuHint": "Link Pathfinder 2e traits to music that plays when such creatures are in the combat.",
+      "Intro": "When a non-friendly combatant has one of these traits, its music joins the competition with the given priority.",
+      "Trait": "Trait",
+      "Placeholder": "e.g. undead",
+      "AddRule": "Add rule",
+      "RemoveRule": "Remove rule"
+    }
+  }
+}
