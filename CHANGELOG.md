@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.3.0] - 2026-11-22
+
+### Added
+- **Combat Fade**: The music now crossfades when a combat starts and ends, instead of cutting off. A new setting controls the length, from 0 to 10 seconds. The default is 2 seconds, and 0 turns it off.
+
 ## [14.2.0] - 2026-11-22
 
 ### Added

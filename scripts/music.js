@@ -411,13 +411,47 @@ function isMusicPlaying(combat, data) {
   return data.mix ? false : data.sound.playing;
 }
 
-async function pauseAmbience() {
+/**
+ * Pause what's playing. Sounds in the winning playlists can continue as combat music right away, so they don't fade.
+ * @param {Playlist[]} winnerPlaylists
+ */
+async function pauseAmbience(winnerPlaylists = []) {
   if ( !getSetting("pauseAmbience") || getSetting("pausedAmbienceSounds").length ) return;
   const playing = game.playlists.playing.flatMap(p => p.sounds.filter(s => s.playing));
   if ( !playing.length ) return;
   debugLog("Pausing ambience", playing.map(s => s.name));
   await setSetting("pausedAmbienceSounds", playing.map(stringifyMusic));
-  for ( const sound of playing ) await pauseSound(sound);
+  const fade = transitionFade;
+  for ( const sound of playing ) {
+    transitionFade = winnerPlaylists.includes(sound.parent) ? 0 : fade;
+    await pauseSound(sound);
+  }
+  transitionFade = fade;
+}
+
+/* The crossfade (ms) of the combat start or end in progress on this client. 0 outside of one. */
+let transitionFade = 0;
+export const getTransitionFade = () => transitionFade;
+
+/** Run a combat start or end. Playlist updates made meanwhile carry the fade to every client. */
+async function withFade(task) {
+  transitionFade = Math.round((getSetting("combatFade") ?? 0) * 1000);
+  try {
+    return await task();
+  } finally {
+    transitionFade = 0;
+  }
+}
+
+async function startCombatMusic(combat, winner) {
+  const playlists = parseMusic(winner.music).data?.playlists ?? [];
+
+  // Ambience from the winning playlist continues as the combat music, so a fade-in would make it dip.
+  const continues = getSetting("pauseAmbience") && !getSetting("pausedAmbienceSounds").length
+    && playlists.some(p => p.playing);
+  await pauseAmbience(playlists);
+  if ( continues ) transitionFade = 0;
+  await applyMusic(combat, winner);
 }
 
 async function applyMusic(combat, {music, source}) {
@@ -437,8 +471,8 @@ async function refreshNow(combat) {
   const winner = chooseWinner(combat, combat.combatant?.tokenId ?? "");
   if ( !winner ) return;
   debugLog("Winner", winner);
-  if ( !getCombatMusic(combat) ) await pauseAmbience();
-  await applyMusic(combat, winner);
+  if ( !getCombatMusic(combat) ) await withFade(() => startCombatMusic(combat, winner));
+  else await applyMusic(combat, winner);
 }
 
 /** End this combat's music and bring the ambience back. */
@@ -487,7 +521,7 @@ function enqueue(task) {
 }
 
 export const refreshTurnMusic = (combat = game.combat) => enqueue(() => refreshNow(combat));
-const finishCombatMusic = (combat, options) => enqueue(() => finishNow(combat, options));
+const finishCombatMusic = (combat, options) => enqueue(() => withFade(() => finishNow(combat, options)));
 const debouncedRefresh = foundry.utils.debounce(combat => refreshTurnMusic(combat), 100);
 
 /* -------------------------------------------- */

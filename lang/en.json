@@ -28,6 +28,10 @@
         "Name": "Shuffle Combat Playlists",
         "Hint": "Whole playlists start on a random track and stay in random order during the fight. Afterwards they return to their own playback mode. Soundboard and simultaneous playlists aren't affected."
       },
+      "combatFade": {
+        "Name": "Combat Fade (Seconds)",
+        "Hint": "Fades the music out and in when a combat starts and ends, so ambience and combat music crossfade. Set to 0 to turn it off."
+      },
       "enableInspector": {
         "Name": "Enable Combat Music Inspector",
         "Hint": "Adds an entry to the Combat Tracker's menu that shows which music is competing and why one of them won."

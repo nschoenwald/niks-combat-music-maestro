@@ -38,6 +38,7 @@ export function registerSettings() {
   visible("pauseAmbience", Boolean, true);
   visible("pauseTrack", Boolean, true);
   visible("shufflePlaylists", Boolean, true);
+  visible("combatFade", Number, 2, {range: {min: 0, max: 10, step: 0.5}});
   visible("enableInspector", Boolean, false);
   visible("debugLogging", Boolean, false);
   game.settings.register(MODULE_ID, "combatPlaylistMode", {

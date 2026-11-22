@@ -19,6 +19,9 @@ export const HOOKS = {
 /** User query: a client reports that the mix's current track ended, or asks to skip it. */
 export const QUERY_ADVANCE = `${MODULE_ID}.advance`;
 
+/** Update option carrying a combat start or end crossfade (ms) to every client. */
+export const FADE_OPTION = "ncmmFade";
+
 /** Localize a key below the module's root key. */
 export const t = key => game.i18n.localize(`NCMM.${key}`);
 

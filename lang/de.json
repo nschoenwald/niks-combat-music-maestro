@@ -28,6 +28,10 @@
         "Name": "Kampf-Playlists zufällig abspielen",
         "Hint": "Ganze Playlists starten mit einem zufälligen Titel und laufen während des Kampfs in zufälliger Reihenfolge. Danach kehren sie zu ihrem eigenen Wiedergabemodus zurück. Soundboard- und gleichzeitige Playlists sind nicht betroffen."
       },
+      "combatFade": {
+        "Name": "Kampf-Überblendung (Sekunden)",
+        "Hint": "Blendet die Musik beim Start und Ende eines Kampfs aus und ein, sodass Ambiente und Kampfmusik ineinander übergehen. 0 schaltet das aus."
+      },
       "enableInspector": {
         "Name": "Kampfmusik-Inspektor aktivieren",
         "Hint": "Fügt dem Menü der Kampfübersicht einen Eintrag hinzu, der zeigt, welche Musik antritt und warum eine davon gewonnen hat."

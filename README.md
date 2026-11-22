@@ -46,7 +46,7 @@ On every turn, all music that applies competes, and the **highest priority wins*
 
 Ties are drawn at random. Music that is already playing stays when it's tied for first place, so the music doesn't jump around between turns. Music that no longer exists is skipped and the next best option plays.
 
-When the combat ends, the combat music stops and the paused ambience continues.
+When the combat ends, the combat music stops and the paused ambience continues. Both changes crossfade over **Combat Fade** seconds (2 by default).
 
 With **Shuffle Combat Playlists** on (the default), whole playlists start on a random track and keep a random order during the fight. Their playback mode doesn't change. A single track chosen for a token or encounter is unaffected, and so are soundboard and simultaneous playlists. Turn the setting off to have each playlist follow its own playback mode, so a sequential playlist starts on its first track.
 
@@ -104,6 +104,7 @@ Turn on **Enable Combat Music Inspector** to get **Inspect Combat Music** in the
 | **Pause Ambience** | Pauses what's playing when the combat music starts and resumes it afterwards. |
 | **Pause Tracks** | A single track that gets replaced continues where it left off when it comes back. |
 | **Shuffle Combat Playlists** | Whole playlists start on a random track and stay in random order during the fight. On by default. |
+| **Combat Fade (Seconds)** | Crossfades ambience and combat music when a combat starts and ends. 0 turns it off. A fade is never longer than half the track. |
 | **Enable Combat Music Inspector** | Adds the inspector to the Combat Tracker's menu. |
 | **Debug Logging** | Writes details to the browser console. |
 
