@@ -3,6 +3,8 @@
 [![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-V14-orange.svg)](https://foundryvtt.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Latest Release](https://img.shields.io/github/v/release/nschoenwald/niks-combat-music-maestro?color=purple)](https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest)
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-combat-music-maestro/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-combat-music-maestro/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-combat-music-maestro/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-combat-music-maestro/releases)
 
 Plays the right music in combat, for **Foundry VTT (v14)** and any game system. Choose your combat playlists, give encounters and tokens their own music, change the track when a boss gets low on HP, and pause the ambience until the fight is over.
 
