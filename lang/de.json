@@ -2,7 +2,6 @@
   "NCMM": {
     "Title": "Nik's Combat Music Maestro",
     "Common": {
-      "Playlist": "Playlist",
       "Track": "Titel",
       "Priority": "Priorität",
       "Playlists": "Playlists"
@@ -22,11 +21,19 @@
       },
       "pauseTrack": {
         "Name": "Titel pausieren",
-        "Hint": "Beim Musikwechsel wird ein einzelner Titel pausiert und läuft später an derselben Stelle weiter. Ganze Playlists werden immer gestoppt."
+        "Hint": "Wechselt die Musik und kommt später zurück, läuft sie an derselben Stelle weiter, statt den Titel neu zu beginnen."
       },
       "shufflePlaylists": {
         "Name": "Kampf-Playlists zufällig abspielen",
-        "Hint": "Ganze Playlists starten mit einem zufälligen Titel und laufen während des Kampfs in zufälliger Reihenfolge. Danach kehren sie zu ihrem eigenen Wiedergabemodus zurück. Soundboard- und gleichzeitige Playlists sind nicht betroffen."
+        "Hint": "Ganze Playlists starten mit einem zufälligen Titel und laufen während des Kampfs in zufälliger Reihenfolge. Jeder Titel läuft einmal, bevor neu gemischt wird. Deine Playlists behalten ihren Wiedergabemodus. Gleichzeitige Playlists sind nicht betroffen."
+      },
+      "ignoreDefeated": {
+        "Name": "Besiegte Kampfteilnehmer ignorieren",
+        "Hint": "Token-Musik und Merkmalsregeln besiegter Kampfteilnehmer treten nicht mehr an."
+      },
+      "ignoreHidden": {
+        "Name": "Verborgene Kampfteilnehmer ignorieren",
+        "Hint": "Token-Musik und Merkmalsregeln verborgener Kampfteilnehmer treten erst an, wenn sie aufgedeckt sind. So verrät die Musik keinen Hinterhalt."
       },
       "combatFade": {
         "Name": "Kampf-Überblendung (Sekunden)",
@@ -53,7 +60,9 @@
       "Invalid": "Kampfmusik: ungültiger Musikverweis „{reference}“.",
       "NoPlaylist": "Kampfmusik: Playlist „{id}“ nicht gefunden.",
       "NoTrack": "Kampfmusik: Titel „{id}“ nicht in Playlist „{playlist}“ gefunden.",
-      "EmptyMix": "Kampfmusik: Die Playlists {playlists} haben keine Titel."
+      "EmptyMix": "Kampfmusik: Die Playlists {playlists} haben keine Titel.",
+      "Empty": "Kampfmusik: Die Playlist {playlist} hat keine Titel.",
+      "Soundboard": "Kampfmusik: Die Playlist {playlist} ist im Soundboard-Modus und kann nur mit einem einzelnen Titel oder in einer Kombination verwendet werden."
     },
     "Playlists": {
       "Title": "Kampf-Playlists",
@@ -78,7 +87,10 @@
       "Imported": "Kampfmusik-Konfiguration importiert.",
       "InvalidJson": "Diese Datei ist kein gültiges JSON.",
       "InvalidFile": "Diese Datei ist kein Kampfmusik-Export.",
-      "Failed": "Der Import ist fehlgeschlagen. Details stehen in der Konsole."
+      "Failed": "Der Import ist fehlgeschlagen. Details stehen in der Konsole.",
+      "ConfirmTitle": "Kampfmusik importieren",
+      "ConfirmPlaylists": "Diese Playlists gibt es bereits. Ihr Wiedergabemodus und die Dateien gleichnamiger Titel werden ersetzt: {names}",
+      "ConfirmRules": "Alle vorhandenen Merkmalsregeln werden ersetzt."
     },
     "Encounter": {
       "Title": "Begegnungsmusik",
@@ -96,7 +108,8 @@
       "SourceSettings": "Kampf-Playlist",
       "SourceEncounter": "Begegnung",
       "SourceTrait": "Merkmal: {trait}",
-      "SourceToken": "Token: {name}"
+      "SourceToken": "Token: {name}",
+      "SourceApi": "Von einem Modul oder Makro gesetzt"
     },
     "Token": {
       "Title": "Kampfmusik: {name}",
@@ -121,7 +134,7 @@
       "NoRowMusic": "Diese Zeile hat keine gültige Playlist und keinen gültigen Titel.",
       "NoMusic": "{name} hat für den aktuellen Wert keine Musik.",
       "WouldPlay": "{name}: {music}",
-      "Previewing": "{music} wird abgespielt.",
+      "Previewing": "{music} wird abgespielt. Nur du kannst es hören.",
       "NoControlled": "Wähle zuerst mindestens ein weiteres Token aus.",
       "Applied": "Einstellungen auf {count} Token(s) angewendet."
     },

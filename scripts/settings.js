@@ -26,29 +26,32 @@ export function registerSettings() {
     default: defaultValue,
     ...extra
   });
-  const hidden = (key, type, defaultValue) => game.settings.register(MODULE_ID, key, {
+  const hidden = (key, type, defaultValue, extra = {}) => game.settings.register(MODULE_ID, key, {
     scope: "world",
     config: false,
     type,
-    default: defaultValue
+    default: defaultValue,
+    ...extra
   });
+  const refresh = {onChange: () => Hooks.callAll(HOOKS.configChanged)};
 
   visible("enabled", Boolean, true, {onChange: enabled => Hooks.callAll(HOOKS.enabledChanged, enabled)});
   visible("allowAllPlaylists", Boolean, false);
   visible("pauseAmbience", Boolean, true);
   visible("pauseTrack", Boolean, true);
   visible("shufflePlaylists", Boolean, true);
+  visible("ignoreDefeated", Boolean, true, refresh);
+  visible("ignoreHidden", Boolean, false, refresh);
   visible("combatFade", Number, 2, {range: {min: 0, max: 10, step: 0.5}});
   visible("enableInspector", Boolean, false);
   visible("debugLogging", Boolean, false);
-  game.settings.register(MODULE_ID, "combatPlaylistMode", {
-    scope: "world",
-    config: false,
-    type: String,
-    default: "pick",
-    onChange: () => Hooks.callAll(HOOKS.configChanged)
-  });
-  hidden("defaultPlaylist", String, "");
+  hidden("combatPlaylistMode", String, "pick", refresh);
+  hidden("defaultPlaylist", String, "", refresh);
+
+  // What the module is playing, see `playback.js`.
+  hidden("playback", Object, {}, {onChange: () => Hooks.callAll(HOOKS.playbackChanged)});
+
+  // Used until 14.3, see `migration.js`.
   hidden("pausedAmbienceSounds", Array, []);
 
   game.keybindings.register(MODULE_ID, "toggleEnabled", {

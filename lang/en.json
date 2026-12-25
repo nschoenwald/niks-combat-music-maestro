@@ -2,7 +2,6 @@
   "NCMM": {
     "Title": "Nik's Combat Music Maestro",
     "Common": {
-      "Playlist": "Playlist",
       "Track": "Track",
       "Priority": "Priority",
       "Playlists": "Playlists"
@@ -22,11 +21,19 @@
       },
       "pauseTrack": {
         "Name": "Pause Tracks",
-        "Hint": "When the music switches, a single track is paused and later continues where it left off. Whole playlists are always stopped."
+        "Hint": "When the music switches away and comes back, it continues where it left off instead of starting its track over."
       },
       "shufflePlaylists": {
         "Name": "Shuffle Combat Playlists",
-        "Hint": "Whole playlists start on a random track and stay in random order during the fight. Afterwards they return to their own playback mode. Soundboard and simultaneous playlists aren't affected."
+        "Hint": "Whole playlists start on a random track and play in random order during the fight. Every track plays once before the order is reshuffled. Your playlists keep their playback mode. Simultaneous playlists aren't affected."
+      },
+      "ignoreDefeated": {
+        "Name": "Ignore Defeated Combatants",
+        "Hint": "Token music and trait rules of defeated combatants no longer compete."
+      },
+      "ignoreHidden": {
+        "Name": "Ignore Hidden Combatants",
+        "Hint": "Token music and trait rules of hidden combatants don't compete until they're revealed, so the music can't give away an ambush."
       },
       "combatFade": {
         "Name": "Combat Fade (Seconds)",
@@ -53,7 +60,9 @@
       "Invalid": "Combat Music: invalid music reference \"{reference}\".",
       "NoPlaylist": "Combat Music: playlist \"{id}\" not found.",
       "NoTrack": "Combat Music: track \"{id}\" not found in playlist \"{playlist}\".",
-      "EmptyMix": "Combat Music: the playlists {playlists} have no tracks."
+      "EmptyMix": "Combat Music: the playlists {playlists} have no tracks.",
+      "Empty": "Combat Music: the playlist {playlist} has no tracks.",
+      "Soundboard": "Combat Music: the playlist {playlist} is in soundboard mode and can only be used with a single track or in a mix."
     },
     "Playlists": {
       "Title": "Combat Playlists",
@@ -78,7 +87,10 @@
       "Imported": "Combat music configuration imported.",
       "InvalidJson": "That file isn't valid JSON.",
       "InvalidFile": "That file isn't a combat music export.",
-      "Failed": "The import failed. The console has the details."
+      "Failed": "The import failed. The console has the details.",
+      "ConfirmTitle": "Import Combat Music",
+      "ConfirmPlaylists": "These playlists already exist. Their playback mode and the files of tracks with the same name will be replaced: {names}",
+      "ConfirmRules": "All existing trait rules will be replaced."
     },
     "Encounter": {
       "Title": "Encounter Music",
@@ -96,7 +108,8 @@
       "SourceSettings": "Combat playlist",
       "SourceEncounter": "Encounter",
       "SourceTrait": "Trait: {trait}",
-      "SourceToken": "Token: {name}"
+      "SourceToken": "Token: {name}",
+      "SourceApi": "Set by a module or macro"
     },
     "Token": {
       "Title": "Combat Music: {name}",
@@ -121,7 +134,7 @@
       "NoRowMusic": "This row has no valid playlist or track.",
       "NoMusic": "{name} has no music for its current value.",
       "WouldPlay": "{name}: {music}",
-      "Previewing": "Playing {music}.",
+      "Previewing": "Playing {music}. Only you can hear it.",
       "NoControlled": "Select at least one other token first.",
       "Applied": "Settings applied to {count} token(s)."
     },

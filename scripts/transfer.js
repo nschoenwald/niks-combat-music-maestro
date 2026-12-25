@@ -3,7 +3,7 @@
  * The file format matches Combat Music Master's, so its exports can be imported here.
  */
 
-import { MODULE_ID, debugLog } from "./constants.js";
+import { MODULE_ID, debugLog, t, tf } from "./constants.js";
 import { getCombatMusicList } from "./music.js";
 import { getSetting, setSetting } from "./settings.js";
 import { exportTraitRules, importTraitRules } from "./traits.js";
@@ -14,16 +14,21 @@ export function exportMusicConfig() {
     world: game.world.id,
     version: game.modules.get(MODULE_ID)?.version ?? "?",
     exportedAt: new Date().toISOString(),
+    combatPlaylistMode: getSetting("combatPlaylistMode"),
     playlists: getCombatMusicList().map(playlist => ({
       name: playlist.name,
       default: playlist.id === defaultPlaylist,
       mode: playlist.getFlag(MODULE_ID, "originalMode") ?? playlist.mode,
+      fade: playlist.fade,
+      channel: playlist.channel,
       sounds: playlist.sounds.contents.map(sound => ({
         name: sound.name,
         path: sound.path,
         volume: sound.volume,
         repeat: sound.repeat,
-        streaming: sound.streaming
+        streaming: sound.streaming,
+        fade: sound.fade,
+        channel: sound.channel
       }))
     }))
   };
@@ -61,6 +66,7 @@ async function importFile(file) {
     ui.notifications.error("NCMM.Transfer.InvalidFile", {localize: true});
     return false;
   }
+  if ( !(await confirmOverwrite(data)) ) return false;
   try {
     await applyImport(data);
   } catch (error) {
@@ -72,6 +78,23 @@ async function importFile(file) {
   return true;
 }
 
+/** Ask before an import changes playlists or trait rules that exist already. */
+async function confirmOverwrite(data) {
+  const names = new Set(data.playlists.map(entry => entry?.name).filter(name => name && game.playlists.getName(name)));
+  const replacesRules = Array.isArray(data.traitRules) && !!exportTraitRules()?.length;
+  if ( !names.size && !replacesRules ) return true;
+  const lines = [];
+  if ( names.size ) lines.push(tf("Transfer.ConfirmPlaylists", {names: [...names].join(", ")}));
+  if ( replacesRules ) lines.push(t("Transfer.ConfirmRules"));
+  return !!(await foundry.applications.api.DialogV2.confirm({
+    window: {title: "NCMM.Transfer.ConfirmTitle"},
+    content: lines.map(line => `<p>${foundry.utils.escapeHTML(line)}</p>`).join("")
+  }));
+}
+
+/** Only the given properties an export contains. Older exports have fewer. */
+const present = (entry, keys) => Object.fromEntries(keys.filter(key => entry[key] !== undefined).map(k => [k, entry[k]]));
+
 async function applyImport(data) {
   const Playlist = foundry.documents.Playlist;
   const playlists = new Map();
@@ -82,30 +105,36 @@ async function applyImport(data) {
     let playlist = game.playlists.getName(entry.name);
     const mode = entry.mode ?? playlist?.mode ?? CONST.PLAYLIST_MODES.SEQUENTIAL;
     if ( playlist ) await playlist.update({mode});
-    else playlist = await Playlist.create({name: entry.name, mode});
+    else playlist = await Playlist.create({name: entry.name, mode, ...present(entry, ["fade", "channel"])});
     await playlist.setFlag(MODULE_ID, "combat", true);
     if ( entry.default ) defaultId = playlist.id;
     playlists.set(entry.name, playlist);
 
     const create = [];
+    const update = [];
     for ( const sound of entry.sounds ?? [] ) {
       if ( !sound?.name || !sound.path ) continue;
       const existing = playlist.sounds.getName(sound.name);
-      if ( existing ) await existing.update({path: sound.path});
+      if ( existing ) update.push({_id: existing.id, path: sound.path});
       else {
         create.push({
           name: sound.name,
           path: sound.path,
           volume: sound.volume ?? 0.8,
-          repeat: sound.repeat ?? true,
-          streaming: sound.streaming ?? false
+          repeat: sound.repeat ?? false,
+          streaming: sound.streaming ?? false,
+          ...present(sound, ["fade", "channel"])
         });
       }
     }
+    if ( update.length ) await playlist.updateEmbeddedDocuments("PlaylistSound", update);
     if ( create.length ) await playlist.createEmbeddedDocuments("PlaylistSound", create);
   }
 
   if ( defaultId ) await setSetting("defaultPlaylist", defaultId);
+  if ( ["pick", "combine"].includes(data.combatPlaylistMode) ) {
+    await setSetting("combatPlaylistMode", data.combatPlaylistMode);
+  }
   await importTraitRules(data.traitRules, playlists);
   debugLog("Import complete", {playlists: playlists.size, defaultId});
 }

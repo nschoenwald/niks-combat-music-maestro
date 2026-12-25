@@ -13,11 +13,12 @@ export const HOOKS = {
   enabledChanged: `${MODULE_ID}.enabledChanged`,
   priorityList: `${MODULE_ID}.priorityList`,
   musicChanged: `${MODULE_ID}.musicChanged`,
-  configChanged: `${MODULE_ID}.configChanged`
+  configChanged: `${MODULE_ID}.configChanged`,
+  playbackChanged: `${MODULE_ID}.playbackChanged`
 };
 
-/** User query: a client reports that the mix's current track ended, or asks to skip it. */
-export const QUERY_ADVANCE = `${MODULE_ID}.advance`;
+/** User query: a client asks the active GM's client to move the queue on, or reports a scene change. */
+export const QUERY_PLAYBACK = `${MODULE_ID}.playback`;
 
 /** Update option carrying a combat start or end crossfade (ms) to every client. */
 export const FADE_OPTION = "ncmmFade";

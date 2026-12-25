@@ -4,7 +4,7 @@
 
 import { DEFAULT_TRAIT_PRIORITY, HOOKS, MODULE_ID, TEMPLATE_PATH, debugLog } from "./constants.js";
 import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
-import { combineMusic, parseMusic, refreshTurnMusic, stringifyMusic } from "./music.js";
+import { combineMusic, isCompeting, parseMusic, stringifyMusic } from "./music.js";
 import { getSetting, setSetting } from "./settings.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -100,7 +100,7 @@ function addTraitCandidates(list, combat) {
   const traits = new Set();
   for ( const combatant of combat.combatants ) {
     const token = combatant.token;
-    if ( !token?.actor || (token.disposition === CONST.TOKEN_DISPOSITIONS.FRIENDLY) ) continue;
+    if ( !isCompeting(combatant) || !token.actor || (token.disposition === CONST.TOKEN_DISPOSITIONS.FRIENDLY) ) continue;
     for ( const trait of token.actor.system?.traits?.value ?? [] ) traits.add(String(trait).toLowerCase());
   }
   for ( const rule of rules ) {
@@ -117,7 +117,7 @@ export function registerTraits() {
     config: false,
     type: Array,
     default: [],
-    onChange: () => refreshTurnMusic()
+    onChange: () => Hooks.callAll(HOOKS.configChanged)
   });
   game.settings.registerMenu(MODULE_ID, "traitMusicMenu", {
     name: "NCMM.Traits.MenuName",

@@ -64,6 +64,11 @@ export class PlaylistManager extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.#search.bind(this.element);
+
+    // Enter in the filter would save and close the window.
+    this.element.querySelector("input[type=search]").addEventListener("keydown", event => {
+      if ( event.key === "Enter" ) event.preventDefault();
+    });
     const body = this.element.querySelector(".ncmm-body");
     const mode = this.element.querySelector("select[name=combatPlaylistMode]");
     const checkboxes = [...this.element.querySelectorAll("input[data-playlist]")];

@@ -1,23 +1,27 @@
 /**
- * Nik's Combat Music Maestro: hands track changes of a running queue to the module.
+ * Nik's Combat Music Maestro: connects Foundry's playlists to the module's playback.
  *
- * Foundry moves on inside the track's own playlist, which is wrong for a mix. `_onSoundEnd` and `_onSoundStart` are
- * internal Foundry methods (checked against 14.370). Tracks outside a queue always take Foundry's normal path.
+ * Several of these are internal Foundry methods (checked against 14.371). Without combat music playing, they all take
+ * Foundry's normal path.
  */
 
 import { FADE_OPTION, MODULE_ID } from "./constants.js";
-import { findQueueCombat, getTransitionFade, preloadQueueNext, requestAdvance } from "./music.js";
+import { holdsAmbience, isQueueTrack, preloadQueueNext, requestAdvance, requestSceneChange } from "./playback.js";
 
 const PLAYLIST = "foundry.documents.Playlist.prototype";
 const SOUND = "foundry.documents.PlaylistSound.prototype";
+const PLAYLISTS = "foundry.documents.collections.Playlists.prototype";
 
 /** How long a requested fade-in stays valid while a track is still loading. */
 const FADE_IN_WINDOW_MS = 30000;
 
-/** Wrap a method. These wrappers may skip Foundry's method, so libWrapper registers them as MIXED. */
-function wrapMethod(path, fn) {
+/**
+ * Wrap a method, through libWrapper if it's active.
+ * @param {"WRAPPER"|"MIXED"} type  MIXED wrappers may skip Foundry's method.
+ */
+function wrapMethod(path, type, fn) {
   if ( game.modules.get("lib-wrapper")?.active && globalThis.libWrapper ) {
-    globalThis.libWrapper.register(MODULE_ID, path, fn, "MIXED");
+    globalThis.libWrapper.register(MODULE_ID, path, fn, type);
     return;
   }
   const index = path.lastIndexOf(".");
@@ -29,8 +33,9 @@ function wrapMethod(path, fn) {
   };
 }
 
-/** The combat whose queue owns this track. Without an active GM, Foundry's normal playback takes over. */
-const queueCombat = sound => (sound && game.users.activeGM ? findQueueCombat(sound) : null);
+/* -------------------------------------------- */
+/*  Combat fades                                */
+/* -------------------------------------------- */
 
 /* The fade of the update being applied on this client, while Foundry syncs its sounds. */
 let activeFade = 0;
@@ -47,23 +52,17 @@ function clampFade(playlistSound, fade) {
  * playlist's own setting, so the fade travels as an update option and each client applies it to its own audio.
  */
 function registerFadeWrappers() {
-  for ( const path of [PLAYLIST, SOUND] ) {
-    wrapMethod(`${path}.update`, function(wrapped, data = {}, operation = {}) {
-      const fade = getTransitionFade();
-      return wrapped(data, fade ? {...operation, [FADE_OPTION]: fade} : operation);
-    });
-    wrapMethod(`${path}._onUpdate`, function(wrapped, changed, options, userId) {
-      const previous = activeFade;
-      activeFade = options?.[FADE_OPTION] ?? 0;
-      try {
-        return wrapped(changed, options, userId);
-      } finally {
-        activeFade = previous;
-      }
-    });
-  }
+  wrapMethod(`${PLAYLIST}._onUpdate`, "WRAPPER", function(wrapped, changed, options, userId) {
+    const previous = activeFade;
+    activeFade = options?.[FADE_OPTION] ?? 0;
+    try {
+      return wrapped(changed, options, userId);
+    } finally {
+      activeFade = previous;
+    }
+  });
 
-  wrapMethod(`${SOUND}.sync`, function(wrapped) {
+  wrapMethod(`${SOUND}.sync`, "MIXED", function(wrapped) {
     if ( !activeFade ) return wrapped();
     if ( !this.playing ) {
       if ( this.sound?.playing ) this.sound.stop({fade: clampFade(this, activeFade), volume: 0});
@@ -73,7 +72,7 @@ function registerFadeWrappers() {
     return wrapped();
   });
 
-  wrapMethod(`${SOUND}._onStart`, function(wrapped) {
+  wrapMethod(`${SOUND}._onStart`, "WRAPPER", function(wrapped) {
     const pending = pendingFadeIns.get(this);
     pendingFadeIns.delete(this);
     const result = wrapped();
@@ -84,23 +83,65 @@ function registerFadeWrappers() {
   });
 }
 
-export function registerQueueWrappers() {
-  registerFadeWrappers();
+/* -------------------------------------------- */
+/*  Queue                                       */
+/* -------------------------------------------- */
 
-  wrapMethod(`${PLAYLIST}._onSoundEnd`, function(wrapped, sound) {
-    const combat = queueCombat(sound);
-    return combat ? requestAdvance(combat, sound) : wrapped(sound);
+/** Foundry moves on inside the track's own playlist. Without an active GM, that has to do. */
+function registerQueueWrappers() {
+  const isOurs = sound => !!game.users.activeGM && isQueueTrack(sound);
+
+  wrapMethod(`${PLAYLIST}._onSoundEnd`, "MIXED", function(wrapped, sound) {
+    return isOurs(sound) ? requestAdvance() : wrapped(sound);
   });
 
-  wrapMethod(`${PLAYLIST}.playNext`, function(wrapped, soundId, options = {}) {
+  wrapMethod(`${PLAYLIST}.playNext`, "MIXED", function(wrapped, soundId, options = {}) {
     const sound = soundId ? this.sounds.get(soundId) : this.sounds.find(s => s.playing);
-    const combat = queueCombat(sound);
-    return combat ? requestAdvance(combat, sound, options.direction ?? 1) : wrapped(soundId, options);
+    return isOurs(sound) ? requestAdvance(options.direction ?? 1) : wrapped(soundId, options);
   });
 
-  wrapMethod(`${PLAYLIST}._onSoundStart`, function(wrapped, sound) {
-    const combat = findQueueCombat(sound);
-    if ( !combat ) return wrapped(sound);
-    return preloadQueueNext(combat, sound);
+  wrapMethod(`${PLAYLIST}._onSoundStart`, "MIXED", function(wrapped, sound) {
+    return isQueueTrack(sound) ? preloadQueueNext(sound) : wrapped(sound);
   });
+}
+
+/* -------------------------------------------- */
+/*  Scene changes                               */
+/* -------------------------------------------- */
+
+const audioOf = scene => ({playlistId: scene?.playlist?.id ?? null, soundId: scene?.playlistSound?.id ?? null});
+
+/** The active scene's playlist and track, as Foundry last saw them. */
+let sceneAudio = audioOf(null);
+
+/**
+ * Activating a scene stops the previous scene's playlist and starts the new one's. During a fight, Foundry gets a
+ * stand-in whose sounds don't start, and the new playlist joins the paused ambience instead.
+ */
+function registerSceneWrapper() {
+  Hooks.once("ready", () => {
+    sceneAudio = audioOf(game.scenes.active);
+  });
+  Hooks.on("updateScene", (scene, changed) => {
+    if ( scene.active && ["active", "playlist", "playlistSound"].some(key => key in changed) ) {
+      sceneAudio = audioOf(scene);
+    }
+  });
+
+  wrapMethod(`${PLAYLISTS}._onChangeScene`, "WRAPPER", async function(wrapped, scene) {
+    const prior = sceneAudio;
+    const next = sceneAudio = audioOf(scene);
+    if ( !game.users.activeGM || !holdsAmbience() ) return wrapped(scene);
+    await wrapped({
+      playlist: next.playlistId ? {id: next.playlistId, playAll: async () => {}} : null,
+      playlistSound: next.soundId ? {id: next.soundId, update: async () => {}} : null
+    });
+    return requestSceneChange(prior, next);
+  });
+}
+
+export function registerWrappers() {
+  registerFadeWrappers();
+  registerQueueWrappers();
+  registerSceneWrapper();
 }

@@ -4,9 +4,8 @@
 
 import { DEFAULT_TOKEN_PRIORITY, MODULE_ID, TEMPLATE_PATH, t, tf } from "./constants.js";
 import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
-import {
-  getTrackedAttribute, musicLabel, parseMusic, previewMusic, resolveTokenMusic, stopPreview
-} from "./music.js";
+import { getTrackedAttribute, musicLabel, parseMusic, resolveTokenMusic } from "./music.js";
+import { playPreview, stopPreview } from "./preview.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -29,7 +28,7 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       addTrack: TokenMusicConfig.#onAddTrack,
       removeTrack: TokenMusicConfig.#onRemoveTrack,
       previewRow: TokenMusicConfig.#onPreviewRow,
-      stopRow: TokenMusicConfig.#onStopRow,
+      stopRow: () => stopPreview(),
       previewRule: TokenMusicConfig.#onPreviewRule,
       applyToControlled: TokenMusicConfig.#onApplyToControlled
     }
@@ -116,6 +115,11 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
+  _onClose(options) {
+    super._onClose(options);
+    stopPreview();
+  }
+
   #readRows() {
     return [...this.element.querySelectorAll(".ncmm-rule[data-index]")].map(row => {
       const threshold = Number.parseFloat(row.querySelector("[data-field=threshold]").value);
@@ -168,13 +172,7 @@ class TokenMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     const {data} = this.#rowMusic(target);
     if ( !data ) return ui.notifications.warn("NCMM.Token.NoRowMusic", {localize: true});
     ui.notifications.info(tf("Token.Previewing", {music: musicLabel(data)}));
-    previewMusic(data);
-  }
-
-  /** @this {TokenMusicConfig} */
-  static #onStopRow(_event, target) {
-    const {data} = this.#rowMusic(target);
-    if ( data ) stopPreview(data);
+    playPreview(data);
   }
 
   /** @this {TokenMusicConfig} */

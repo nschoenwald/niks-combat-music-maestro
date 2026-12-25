@@ -4,10 +4,23 @@
 
 import { DEFAULT_ENCOUNTER_PRIORITY, HOOKS, MODULE_ID, TEMPLATE_PATH, t, tf } from "./constants.js";
 import { bindPickers, pickerState, playlistChoices, readPicker, trackChoices } from "./form-helpers.js";
-import { createPriorityList, getCombatMusic, musicLabel, parseMusic } from "./music.js";
+import { createPriorityList, musicLabel, parseMusic, parsePlayable, stringifyMusic } from "./music.js";
+import { getPlayback } from "./playback.js";
 import { getSetting, isModuleEnabled } from "./settings.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+/**
+ * API: play this music in a combat, whatever else competes, until the combat ends. Without music, the normal choice
+ * returns.
+ * @param {Playlist|PlaylistSound|string|null} sound  A document or a reference, see `combineMusic`.
+ * @param {Combat} [combat]
+ * @param {string} [source]                           Shown in the inspector.
+ */
+export function setCombatMusic(sound, combat = game.combat, source = null) {
+  const music = typeof sound === "string" ? sound : stringifyMusic(sound);
+  return combat?.update({flags: {[MODULE_ID]: {override: music ? {music, source} : null}}});
+}
 
 class EncounterMusicConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -88,7 +101,8 @@ class CombatMusicInspector extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( source === "settings" ) return t("Inspector.SourceSettings");
     if ( source === "encounter" ) return t("Inspector.SourceEncounter");
     if ( source?.startsWith("trait:") ) return tf("Inspector.SourceTrait", {trait: source.slice(6)});
-    const token = combat.combatants.find(c => c.tokenId === source)?.token;
+    if ( source === "api" ) return t("Inspector.SourceApi");
+    const token = combat?.combatants.find(c => c.tokenId === source)?.token;
     return token ? tf("Inspector.SourceToken", {name: token.name}) : (source ?? "");
   }
 
@@ -100,21 +114,24 @@ class CombatMusicInspector extends HandlebarsApplicationMixin(ApplicationV2) {
     else if ( !combat?.started ) context.reason = t("Inspector.NotStarted");
     if ( context.reason ) return context;
 
-    const current = getCombatMusic(combat);
-    const currentSource = combat.getFlag(MODULE_ID, "source");
-    const entries = [...createPriorityList(combat.combatant?.tokenId ?? "", combat).entries()];
+    const playback = getPlayback();
+    const isOwner = playback.combatId === combat.id;
+    const entries = [...createPriorityList(combat, playback.music).entries()];
     context.candidates = entries.sort((a, b) => b[1] - a[1]).map(([choice, priority]) => {
-      const parsed = parseMusic(choice.music);
+      const parsed = parsePlayable(choice.music);
       return {
         label: parsed.data ? musicLabel(parsed.data) : `${choice.music} (${parsed.message ?? ""})`,
         source: this.#sourceLabel(combat, choice.source),
         priority,
-        isWinner: (choice.music === current) && (choice.source === currentSource)
+        isWinner: isOwner && (choice.music === playback.music) && (choice.source === playback.source)
       };
     });
-    const winner = parseMusic(current).data;
+    const winner = parseMusic(playback.music).data;
     context.reason = winner
-      ? tf("Inspector.Playing", {music: musicLabel(winner), source: this.#sourceLabel(combat, currentSource)})
+      ? tf("Inspector.Playing", {
+        music: musicLabel(winner),
+        source: this.#sourceLabel(game.combats.get(playback.combatId), playback.source)
+      })
       : t("Inspector.NothingPlaying");
     return context;
   }
@@ -149,4 +166,5 @@ export function registerEncounterHooks() {
   Hooks.on("getCombatContextOptions", addContextOptions);
   Hooks.on(HOOKS.musicChanged, refreshInspector);
   Hooks.on(HOOKS.enabledChanged, refreshInspector);
+  Hooks.on("combatTurnChange", refreshInspector);
 }
